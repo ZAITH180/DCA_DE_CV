@@ -8,6 +8,28 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Estilos desde static/css/style.css -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Estilo para que el checkbox muestre un chequecito en lugar de llenarse todo de naranja */
+        .custom-checkbox {
+            position: relative;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+        .checkbox-container input:checked + .custom-checkbox {
+            background-color: #ffffff !important; /* Fondo blanco (cámbialo a #f98006 si quieres fondo naranja) */
+            border: 2px solid #000000 !important;
+        }
+        .checkbox-container input:checked + .custom-checkbox::after {
+            content: "";
+            width: 5px;
+            height: 10px;
+            border: solid #000000; /* Color del chequecito (cámbialo a #000000 si usas fondo naranja) */
+            border-width: 0 2.5px 2.5px 0;
+            transform: rotate(45deg);
+            margin-bottom: 2px;
+        }
+    </style>
 </head>
 <body>
 
@@ -57,7 +79,7 @@
                 <span class="custom-checkbox"></span>
                 <span class="terms-text">
                     Al continuar, aceptas los terminos<br>
-                    y condiciones de <a href="#" class="brand-link">DEV’s<span class="orange-text">Service</span>C</a>
+                    y condiciones de <a href="{{ url_for('terminos') }}" class="brand-link" onclick="event.stopPropagation();">DEV’s<span class="orange-text">Service</span>C</a>
                 </span>
             </label>
         </footer>

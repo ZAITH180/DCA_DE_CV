@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Tu Perfil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fafbfc;
+            margin: 0;
+            padding: 0;
+        }
+        .top-header {
+            display: flex;
+            align-items: center;
+            padding: 18px 40px;
+            background: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111;
+        }
+        .btn-back {
+            background: #f4f5f7;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-decoration: none;
+            color: #333;
+        }
+        .profile-container {
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+        .profile-info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .user-details {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #2b4c65;
+        }
+        .user-text h1 {
+            margin: 0 0 4px 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #222;
+        }
+        .user-text p {
+            margin: 0;
+            font-size: 14px;
+            color: #777;
+            font-weight: 500;
+        }
+        .profile-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+        .bell-wrapper {
+            position: relative;
+            cursor: pointer;
+            font-size: 26px;
+            color: #222;
+            padding: 5px;
+            user-select: none;
+        }
+        .bell-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background-color: #ff8c00;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #fafbfc;
+        }
+        .btn-publicar {
+            background-color: #2b2b2b;
+            color: #ffffff;
+            padding: 12px 34px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            top: 55px;
+            right: 130px;
+            width: 330px;
+            min-height: 380px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+            padding: 24px;
+            z-index: 100;
+            flex-direction: column;
+        }
+        .notif-dropdown.active {
+            display: flex;
+        }
+        .notif-title {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111;
+        }
+        .notif-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #999;
+        }
+        .notif-empty i {
+            font-size: 36px;
+            margin-bottom: 12px;
+            color: #ddd;
+        }
+        .notif-empty p {
+            margin: 0;
+            font-size: 13px;
+        }
+        .publications-area {
+            background: #ffffff;
+            border: 1px dashed #dcdcdc;
+            border-radius: 12px;
+            padding: 70px 20px;
+            text-align: center;
+            color: #888;
+        }
+        .publications-area i {
+            font-size: 42px;
+            color: #d0d0d0;
+            margin-bottom: 15px;
+        }
+        .publications-area h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: #444;
+        }
+        .publications-area p {
+            margin: 0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="{{ url_for('perfil') }}" class="btn-back">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <span>Tu Perfil</span>
+    </header>
+
+    <main class="profile-container">
+        <div class="profile-info-bar">
+            <div class="user-details">
+                <img src="{{ url_for('static', filename='assets/image 11.png') }}" alt="Avatar" class="user-avatar">
+                <div class="user-text">
+                    <h1>Anonimo #123</h1>
+                    <p>0 publicaciones •</p>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <div class="bell-wrapper" onclick="toggleNotificaciones(event)">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="bell-badge">0</span>
+                </div>
+
+                <a href="{{ url_for('denuncia') }}" class="btn-publicar">Publicar</a>
+
+                <div class="notif-dropdown" id="notifDropdown" onclick="event.stopPropagation()">
+                    <h3 class="notif-title">Notificaciones</h3>
+                    <div class="notif-empty">
+                        <i class="fa-regular fa-bell-slash"></i>
+                        <p>No tienes notificaciones nuevas por el momento.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="publications-area">
+            <i class="fa-regular fa-folder-open"></i>
+            <h3>Sin denuncias publicadas</h3>
+            <p>Aún no has realizado ninguna denuncia. Cuando publiques una, aparecerá aquí.</p>
+        </div>
+    </main>
+
+    <script>
+        function toggleNotificaciones(event) {
+            event.stopPropagation();
+            document.getElementById('notifDropdown').classList.toggle('active');
+        }
+        window.addEventListener('click', function() {
+            const dropdown = document.getElementById('notifDropdown');
+            if (dropdown.classList.contains('active')) {
+                dropdown.classList.remove('active');
+            }
+        });
+    </script>
+
+</body>
+</html>

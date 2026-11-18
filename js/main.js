@@ -1,4 +1,4 @@
-function verificarTerminos() {
+ function verificarTerminos() {
     const termsCheckbox = document.getElementById('terms');
     if (!termsCheckbox.checked) {
         alert("Por favor, acepta los términos y condiciones para continuar.");

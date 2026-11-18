@@ -51,5 +51,20 @@ def verificar_codigo():
 def cambiar_pass():
     return render_template('cambiar_pass.html')
 
+# Ruta de Configuración
+@app.route('/configuracion')
+def configuracion():
+    return render_template('configuracion.html')
+
+# Ruta de Tu Perfil
+@app.route('/tu-perfil')
+def tu_perfil():
+    return render_template('tu_perfil.html')
+
+# Ruta de Términos y Condiciones
+@app.route('/terminos')
+def terminos():
+    return render_template('terminos.html')
+
 if __name__ == '__main__':
     app.run(debug=True)
