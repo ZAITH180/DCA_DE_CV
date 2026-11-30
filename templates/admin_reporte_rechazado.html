@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Reporte de Rechazo Enviado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            color: #111;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .top-navbar {
+            height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+        }
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #111;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .app-brand img {
+            height: 32px;
+            width: auto;
+        }
+        .center-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .confirm-box {
+            background-color: #eeeeee;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 440px;
+            padding: 68px 40px;
+            text-align: center;
+            margin-bottom: 90px;
+        }
+        .check-svg {
+            width: 58px;
+            height: 58px;
+            margin-bottom: 18px;
+        }
+        .confirm-box p {
+            margin: 0 auto;
+            max-width: 240px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #111;
+        }
+        .btn-accept {
+            background-color: #2b2b2b;
+            color: #ffffff;
+            border: none;
+            padding: 13px 42px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-accept:hover {
+            background-color: #111;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-navbar">
+        <a href="{{ url_for('admin_denuncias') }}" class="app-brand">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="D.C.A DE S.V">
+            <span>D.C.A DE S.V</span>
+        </a>
+    </header>
+
+    <main class="center-wrapper">
+        <div class="confirm-box">
+            <svg class="check-svg" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 27L21 38L42 15" stroke="#f98006" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p>Reporte de rechazo de denuncia enviado</p>
+        </div>
+
+        <a href="{{ url_for('admin_denuncias') }}" class="btn-accept">Aceptar</a>
+    </main>
+
+</body>
+</html>

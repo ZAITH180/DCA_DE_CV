@@ -66,5 +66,63 @@ def tu_perfil():
 def terminos():
     return render_template('terminos.html')
 
+# --- RUTAS DEL PANEL DE ADMINISTRACIÓN ---
+@app.route('/admin/denuncias')
+def admin_denuncias():
+    return render_template('admin_denuncias.html')
+
+@app.route('/admin/estadisticas')
+def admin_estadisticas():
+    return render_template('admin_estadisticas.html')
+
+@app.route('/admin/cuenta')
+def admin_cuenta():
+    return render_template('admin_cuenta.html')
+
+@app.route('/admin/configuracion')
+def admin_configuracion():
+    return render_template('admin_configuracion.html')
+
+@app.route('/admin/terminos')
+def admin_terminos():
+    return render_template('admin_terminos.html')
+
+@app.route('/admin/seguimiento-exito')
+def admin_seguimiento_exito():
+    return render_template('admin_seguimiento_exito.html')
+
+@app.route('/admin/reporte-enviado')
+def admin_reporte_enviado():
+    return render_template('admin_reporte_enviado.html')
+
+@app.route('/admin/reporte-rechazado')
+def admin_reporte_rechazado():
+    return render_template('admin_reporte_rechazado.html')
+
+# --- RUTAS DEL PANEL DE AES EL SALVADOR ---
+@app.route('/admin/aes/denuncias')
+def admin_aes_denuncias():
+    return render_template('admin_aes_denuncias.html')
+
+@app.route('/admin/aes/estadisticas')
+def admin_aes_estadisticas():
+    return render_template('admin_aes_estadisticas.html')
+
+@app.route('/admin/aes/cuenta')
+def admin_aes_cuenta():
+    return render_template('admin_aes_cuenta.html')
+
+@app.route('/admin/aes/configuracion')
+def admin_aes_configuracion():
+    return render_template('admin_aes_configuracion.html')
+
+@app.route('/admin/aes/terminos')
+def admin_aes_terminos():
+    return render_template('admin_aes_terminos.html')
+
+@app.route('/admin/aes/reporte-enviado')
+def admin_aes_reporte_enviado():
+    return render_template('admin_aes_reporte_enviado.html')
+
 if __name__ == '__main__':
     app.run(debug=True)

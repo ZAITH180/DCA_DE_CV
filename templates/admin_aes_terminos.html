@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Términos y Condiciones (AES El Salvador)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+        .header-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .back-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #f1f2f4;
+            color: #111;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+        .back-btn:hover {
+            background-color: #e2e4e8;
+        }
+        .header-bar h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111;
+        }
+        .container {
+            max-width: 720px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+        .terms-card {
+            background: #ffffff;
+            border: 1px solid #eaeaea;
+            border-radius: 14px;
+            padding: 36px 42px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            line-height: 1.65;
+            font-size: 13.5px;
+            color: #333;
+        }
+        .terms-card h2 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #111;
+        }
+        .terms-card h3 {
+            margin: 24px 0 8px 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #111;
+        }
+        .terms-card p {
+            margin: 0 0 12px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-bar">
+        <a href="{{ url_for('admin_aes_cuenta') }}" class="back-btn" title="Volver a Tu cuenta">&lsaquo;</a>
+        <h1>Términos y Condiciones</h1>
+    </header>
+
+    <main class="container">
+        <div class="terms-card">
+            <h2>D.C.A de S.V. — Panel Operativo AES El Salvador</h2>
+            <p><strong>TÉRMINOS Y CONDICIONES DE USO</strong><br>
+            Aplicación para recepción y seguimiento de reportes o denuncias<br>
+            Jurisdicción prevista: República de El Salvador<br>
+            Versión preliminar: 13 de octubre de 2026</p>
+
+            <p><strong>IMPORTANTE</strong><br>
+            Este documento es un modelo para un proyecto académico o una futura implementación. No sustituye asesoría legal. Antes de publicarlo, el equipo responsable debe confirmar la identidad del operador, los canales oficiales, las medidas técnicas reales, los plazos de conservación y la normativa vigente con una persona profesional del derecho en El Salvador.</p>
+
+            <h3>1. Aceptación de los términos</h3>
+            <p>Estos Términos y Condiciones regulan el acceso y uso de D.C.A de S.V. (en adelante, “la Aplicación”), una herramienta digital proyectada para recibir reportes sobre hechos que una persona considera irregulares, riesgosos o posiblemente ilícitos, y facilitar su organización y eventual remisión al equipo o entidad competente.</p>
+            <p>Al marcar “Acepto los términos y condiciones” y continuar, la persona usuaria declara que ha leído este documento, comprende el tratamiento de información descrito y acepta utilizar la Aplicación de forma lícita y responsable. Si no está de acuerdo, debe abstenerse de enviar reportes.</p>
+            <p>La aceptación de estos términos no convierte automáticamente un reporte en una denuncia formal ante la Fiscalía General de la República (FGR), la Policía Nacional Civil (PNC), un juzgado u otra autoridad. La Aplicación solo podrá afirmar que remitió un caso a una institución cuando exista un procedimiento real de remisión y una constancia verificable.</p>
+
+            <h3>2. Identificación del responsable y alcance del servicio</h3>
+            <p>Entidad operadora asignada: <strong>AES El Salvador</strong>.<br>
+            Uso exclusivo para la gestión, seguimiento y resolución de reportes ciudadanos vinculados a la infraestructura y servicios eléctricos correspondientes.</p>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Tu cuenta (AES El Salvador)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            color: #111;
+        }
+        .header-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+        }
+        .back-link {
+            text-decoration: none;
+            color: #111;
+            font-size: 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .container {
+            max-width: 560px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+        .profile-card {
+            background: #ffffff;
+            border: 1px solid #eaeaea;
+            border-radius: 14px;
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .profile-card img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .profile-info h2 {
+            margin: 0 0 6px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111;
+        }
+        .profile-info a {
+            color: #f98006;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+        .menu-card {
+            background: #ffffff;
+            border: 1px solid #eaeaea;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .menu-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            text-decoration: none;
+            color: #222;
+            font-size: 13.5px;
+            font-weight: 600;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.15s;
+        }
+        .menu-row:last-child {
+            border-bottom: none;
+        }
+        .menu-row:hover {
+            background: #fafafa;
+        }
+        .logout-link {
+            color: #e53935;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-bar">
+        <a href="{{ url_for('admin_aes_denuncias') }}" class="back-link">
+            <span>&lsaquo;</span>
+            <span>Tu cuenta</span>
+        </a>
+    </header>
+
+    <main class="container">
+        <div class="profile-card">
+            <img src="{{ url_for('static', filename='assets/admin.png') }}" alt="Perfil AES El Salvador">
+            <div class="profile-info">
+                <h2>{{ nombre_admin | default('AES El Salvador') }}</h2>
+                <a href="{{ url_for('admin_aes_cuenta') }}">Ver perfil</a>
+            </div>
+        </div>
+
+        <div class="menu-card">
+            <a href="{{ url_for('admin_aes_configuracion') }}" class="menu-row">
+                <span>Configuración</span>
+                <span>&rsaquo;</span>
+            </a>
+            <a href="{{ url_for('admin_aes_terminos') }}" class="menu-row">
+                <span>Leer términos y condiciones</span>
+                <span>&rsaquo;</span>
+            </a>
+            <a href="{{ url_for('login') }}" class="menu-row logout-link">
+                <span>Cerrar sesión</span>
+            </a>
+        </div>
+    </main>
+
+</body>
+</html>
