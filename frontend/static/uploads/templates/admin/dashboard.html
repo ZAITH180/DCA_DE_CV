@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Gestión de Denuncias</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-app: #f6f7f9;
+            --sidebar-bg: #262626;
+            --sidebar-hover: #333333;
+            --accent: #f98006;
+            --accent-hover: #e07000;
+            --card-bg: #ffffff;
+            --text-main: #18181b;
+            --text-muted: #71717a;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-app);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 64px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .brand-box img {
+            height: 30px;
+            width: auto;
+        }
+
+        .brand-box span {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .admin-chip {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .avatar-top {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            background-color: #f3f4f6;
+        }
+
+        .btn-logout {
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            color: #dc2626;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            transition: background-color 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #fee2e2;
+        }
+
+        /* Layout principal */
+        .app-shell {
+            display: flex;
+            flex: 1;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            background-color: var(--sidebar-bg);
+            color: #e4e4e7;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px 14px;
+            flex-shrink: 0;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-family: 'Montserrat', sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #3a3a3a;
+            padding-top: 16px;
+            padding-left: 8px;
+        }
+
+        .rol-label {
+            font-size: 10px;
+            color: #a1a1aa;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .rol-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* Contenido */
+        .main-content {
+            flex: 1;
+            padding: 28px 34px;
+            overflow-x: auto;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .flash-msg {
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .flash-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .flash-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Tarjetas de métricas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(170px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            min-height: 24px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #3f3f46;
+        }
+
+        .stat-num {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Badges de estado */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .badge-reciente {
+            background-color: #f6ff00;
+            color: #111111;
+        }
+
+        .badge-proceso {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .badge-cerrada {
+            background-color: #f97316;
+            color: #ffffff;
+        }
+
+        /* Barra de filtros y búsqueda */
+        .toolbar-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .filter-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            color: #3f3f46;
+            padding: 7px 14px;
+            border-radius: 8px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .pill-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        .pill-btn.active {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .search-box {
+            position: relative;
+            width: 260px;
+            max-width: 100%;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Tabla de denuncias */
+        .table-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #fafafa;
+        }
+
+        td {
+            padding: 16px 18px;
+            font-size: 12px;
+            color: #27272a;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .desc-cell {
+            color: #52525b;
+            max-width: 320px;
+            line-height: 1.45;
+        }
+
+        .thumb-evidencia {
+            width: 82px;
+            height: 62px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: block;
+        }
+
+        .thumb-vacio {
+            width: 82px;
+            height: 62px;
+            border-radius: 8px;
+            background-color: #f4f4f5;
+            color: #a1a1aa;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #d4d4d8;
+        }
+
+        .acciones-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .estado-select {
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            background: #ffffff;
+            color: #18181b;
+        }
+
+        .btn-guardar {
+            background-color: var(--sidebar-bg);
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-guardar:hover {
+            background-color: #111111;
+        }
+
+        .btn-ver {
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .seccion-secundaria {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            font-size: 13px;
+            color: #3f3f46;
+        }
+
+        .seccion-secundaria.visible {
+            display: block;
+        }
+
+        @media (max-width: 960px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .sidebar {
+                width: 72px;
+                padding: 18px 8px;
+            }
+            .nav-item span,
+            .sidebar-footer {
+                display: none;
+            }
+            .nav-item {
+                justify-content: center;
+            }
+            .main-content {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra superior -->
+    <header class="topbar">
+        <a href="{{ url_for('admin_dashboard') }}" class="brand-box">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo D.C.A">
+            <span>D.C.A DE S.V</span>
+        </a>
+
+        <div class="topbar-right">
+            <span class="admin-chip">{{ admin_nombre }}</span>
+            <img src="{{ url_for('static', filename='assets/image 11.png') }}" alt="Perfil Admin" class="avatar-top">
+            <a href="{{ url_for('admin_logout') }}" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </a>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <!-- Menú lateral -->
+        <aside class="sidebar">
+            <nav class="nav-list">
+                <button type="button" class="nav-item active" data-tab="denuncias" onclick="cambiarPestana('denuncias', this)">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Denuncias</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="usuarios" onclick="cambiarPestana('usuarios', this)">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Usuarios</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="estadisticas" onclick="cambiarPestana('estadisticas', this)">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Estadísticas</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="configuracion" onclick="cambiarPestana('configuracion', this)">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Configuración</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="rol-label">Rol actual</span>
+                <span class="rol-value">Administrador General</span>
+            </div>
+        </aside>
+
+        <!-- Área principal -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Gestión de Denuncias</h1>
+                <p class="page-subtitle">{{ total_denuncias }} denuncias registradas en la plataforma de atención ciudadana</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-msg {{ 'flash-success' if category == 'success' else 'flash-error' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Sección principal: Denuncias -->
+            <div id="seccion-denuncias">
+                <!-- Métricas -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Ver total de denuncias</span>
+                            <i class="fa-regular fa-file-lines" style="color: #71717a;"></i>
+                        </div>
+                        <div class="stat-num">{{ total_denuncias }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="badge badge-reciente">Reciente</span>
+                        </div>
+                        <div class="stat-num">{{ recientes }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="badge badge-proceso">En Proceso</span>
+                        </div>
+                        <div class="stat-num">{{ en_proceso }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="badge badge-cerrada">Cerrada</span>
+                        </div>
+                        <div class="stat-num">{{ cerradas }}</div>
+                    </div>
+                </div>
+
+                <!-- Filtros y búsqueda -->
+                <div class="toolbar-card">
+                    <div class="filter-pills">
+                        <a href="{{ url_for('admin_dashboard', estado='Todos') }}"
+                           class="pill-btn {{ 'active' if estado_filtro == 'Todos' else '' }}">Todos</a>
+                        <a href="{{ url_for('admin_dashboard', estado='Reciente') }}"
+                           class="pill-btn {{ 'active' if estado_filtro == 'Reciente' else '' }}">Recientes</a>
+                        <a href="{{ url_for('admin_dashboard', estado='En Proceso') }}"
+                           class="pill-btn {{ 'active' if estado_filtro == 'En Proceso' else '' }}">En proceso</a>
+                        <a href="{{ url_for('admin_dashboard', estado='Cerrada') }}"
+                           class="pill-btn {{ 'active' if estado_filtro == 'Cerrada' else '' }}">Cerradas</a>
+                    </div>
+
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="buscadorDenuncias" class="search-input"
+                               placeholder="Buscar denuncia por ID o palabra..." onkeyup="filtrarTabla()">
+                    </div>
+                </div>
+
+                <!-- Tabla -->
+                <div class="table-card">
+                    <table id="tablaDenuncias">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Categoría</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in denuncias %}
+                                <tr class="fila-denuncia"
+                                    data-buscar="#{{ '%03d' % d.id }} {{ d.id }} {{ d.categoria|lower }} {{ d.descripcion|lower }} {{ (d.token or '')|lower }}">
+                                    <td><strong>#{{ '%03d' % d.id }}</strong></td>
+                                    <td><strong>{{ d.categoria }}</strong></td>
+                                    <td class="desc-cell">{{ d.descripcion }}</td>
+                                    <td>
+                                        <span class="badge
+                                            {% if d.estado == 'Reciente' %}badge-reciente
+                                            {% elif d.estado == 'En Proceso' %}badge-proceso
+                                            {% else %}badge-cerrada{% endif %}">
+                                            {{ d.estado }}
+                                        </span>
+                                    </td>
+                                    <td>{{ d.fecha.strftime('%d/%m/%Y') if d.fecha else '' }}</td>
+                                    <td>
+                                        <div class="acciones-box">
+                                            {% if d.ruta_imagen %}
+                                                <img src="{{ url_for('static', filename='uploads/' + d.ruta_imagen) }}"
+                                                     alt="Evidencia" class="thumb-evidencia">
+                                            {% else %}
+                                                <div class="thumb-vacio">Sin foto</div>
+                                            {% endif %}
+
+                                            <form method="POST" action="{{ url_for('admin_cambiar_estado', id=d.id) }}"
+                                                  style="display: inline-flex; gap: 6px; align-items: center;">
+                                                <select name="estado" class="estado-select">
+                                                    <option value="Reciente" {{ 'selected' if d.estado == 'Reciente' else '' }}>Reciente</option>
+                                                    <option value="En Proceso" {{ 'selected' if d.estado == 'En Proceso' else '' }}>En Proceso</option>
+                                                    <option value="Cerrada" {{ 'selected' if d.estado == 'Cerrada' else '' }}>Cerrada</option>
+                                                </select>
+                                                <button type="submit" class="btn-guardar">Actualizar</button>
+                                            </form>
+
+                                            <a href="{{ url_for('ver_denuncia', id=d.id) }}" class="btn-ver">Ver detalle</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 28px; color: #71717a;">
+                                        No hay denuncias para mostrar con este filtro.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Secciones laterales -->
+            <div id="seccion-usuarios" class="seccion-secundaria">
+                <h3 style="margin-top: 0;">Usuarios registrados</h3>
+                <p style="margin-bottom: 0;">Administra las cuentas ciudadanas desde la base de datos o agrega aquí un listado de usuarios si deseas gestionarlos desde el panel.</p>
+            </div>
+
+            <div id="seccion-estadisticas" class="seccion-secundaria">
+                <h3 style="margin-top: 0;">Resumen estadístico</h3>
+                <p style="margin-bottom: 0;">
+                    Total: <strong>{{ total_denuncias }}</strong> |
+                    Recientes: <strong>{{ recientes }}</strong> |
+                    En Proceso: <strong>{{ en_proceso }}</strong> |
+                    Cerradas: <strong>{{ cerradas }}</strong>
+                </p>
+            </div>
+
+            <div id="seccion-configuracion" class="seccion-secundaria">
+                <h3 style="margin-top: 0;">Configuración del portal administrativo</h3>
+                <p style="margin-bottom: 0;">Cuenta activa: <strong>{{ admin_nombre }}</strong>. Las credenciales iniciales del administrador se mantienen precargadas en la base de datos.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function filtrarTabla() {
+            const texto = document.getElementById('buscadorDenuncias').value.trim().toLowerCase();
+            const filas = document.querySelectorAll('#tablaDenuncias .fila-denuncia');
+
+            filas.forEach(fila => {
+                const contenido = fila.getAttribute('data-buscar') || '';
+                fila.style.display = contenido.includes(texto) ? '' : 'none';
+            });
+        }
+
+        function cambiarPestana(tab, btnElemento) {
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            btnElemento.classList.add('active');
+
+            const seccionDenuncias = document.getElementById('seccion-denuncias');
+            const secundarias = document.querySelectorAll('.seccion-secundaria');
+            secundarias.forEach(sec => sec.classList.remove('visible'));
+
+            if (tab === 'denuncias') {
+                seccionDenuncias.style.display = 'block';
+            } else {
+                seccionDenuncias.style.display = 'none';
+                const objetivo = document.getElementById('seccion-' + tab);
+                if (objetivo) {
+                    objetivo.classList.add('visible');
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

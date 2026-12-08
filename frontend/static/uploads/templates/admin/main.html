@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Portal Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background-color: #fafbfc;
+            font-family: 'Montserrat', sans-serif;
+            color: #111;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            background: #ffffff;
+            padding: 16px 36px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #ececec;
+        }
+        .topbar img {
+            height: 28px;
+        }
+        .topbar span {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+        .centro-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+        .card-admin-main {
+            background: #ffffff;
+            width: 100%;
+            max-width: 470px;
+            padding: 54px 42px;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eeeeee;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .logo-central {
+            width: 82px;
+            margin-bottom: 24px;
+        }
+        .titulo-bienvenida {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            letter-spacing: 0.4px;
+        }
+        .subtitulo-bienvenida {
+            font-size: 11px;
+            color: #6b7280;
+            line-height: 1.5;
+            max-width: 280px;
+            margin: 0 auto 32px auto;
+        }
+        .btn-continuar-correo {
+            display: block;
+            width: 100%;
+            background-color: #262626;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s, background-color 0.2s;
+            box-sizing: border-box;
+        }
+        .btn-continuar-correo.deshabilitado {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .btn-continuar-correo:hover {
+            background-color: #111111;
+        }
+        .terminos-pie {
+            margin-top: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 10px;
+            color: #4b5563;
+            text-align: left;
+        }
+        .terminos-pie input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+            accent-color: #f98006;
+        }
+        .terminos-pie a {
+            color: #f98006;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo D.C.A">
+        <span>D.C.A DE S.V</span>
+    </header>
+
+    <main class="centro-container">
+        <div class="card-admin-main">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="DEV's ServiceC" class="logo-central">
+            <h1 class="titulo-bienvenida">BIENVENIDO A D.C.A DE S.V</h1>
+            <p class="subtitulo-bienvenida">
+                Panel exclusivo de administración y gestión de denuncias ciudadanas.
+            </p>
+
+            <a href="{{ url_for('admin_login') }}" id="btnContinuarAdmin" class="btn-continuar-correo deshabilitado">
+                Continuar con correo electrónico
+            </a>
+        </div>
+
+        <label class="terminos-pie">
+            <input type="checkbox" id="checkTerminosAdmin" onchange="toggleBotonAdmin()">
+            <span>
+                Al continuar, aceptas los términos<br>
+                y condiciones de <a href="{{ url_for('terminos') }}">DEV'sServiceC</a>
+            </span>
+        </label>
+    </main>
+
+    <script>
+        function toggleBotonAdmin() {
+            const check = document.getElementById('checkTerminosAdmin');
+            const btn = document.getElementById('btnContinuarAdmin');
+            if (check.checked) {
+                btn.classList.remove('deshabilitado');
+            } else {
+                btn.classList.add('deshabilitado');
+            }
+        }
+    </script>
+
+</body>
+</html>
