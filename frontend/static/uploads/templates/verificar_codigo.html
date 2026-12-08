@@ -3,12 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>D.C.A DE S.V - Verificar código</title>
+    <title>D.C.A DE S.V - Ingresar código de recuperación</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
-   
 </head>
 <body>
     <header class="navbar">
@@ -24,16 +22,28 @@
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
 
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div style="padding: 10px; margin-bottom: 15px; border-radius: 5px; text-align: center; font-size: 13px;
+                              background-color: {{ '#f8d7da' if category == 'error' else '#d4edda' }};
+                              color: {{ '#721c24' if category == 'error' else '#155724' }};">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
             <div class="card-logo">
                 <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo Principal">
             </div>
 
             <h1 class="card-title" style="margin-bottom: 25px;">Ingresa el código de recuperación</h1>
             
-            <form action="/cambiar-pass" method="GET" class="login-form">
+            <form action="/verificar-codigo" method="POST" class="login-form">
                 <div class="form-group">
                     <label for="codigo">Ingresa el código de recuperación enviado a tu correo electrónico</label>
-                    <input type="text" id="codigo" name="codigo" required autocomplete="off">
+                    <input type="text" id="codigo" name="codigo" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required autocomplete="off">
                 </div>
 
                 <button type="submit" class="btn btn-orange" style="margin-top: 15px;">Verificar</button>

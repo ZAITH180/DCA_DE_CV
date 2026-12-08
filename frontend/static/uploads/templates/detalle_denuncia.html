@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Denuncia Ciudadana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode-html');
+            document.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('dark-mode');
+            });
+        }
+    </script>
+    <style>
+        html.dark-mode-html { background-color: #121212 !important; }
+
+        body {
+            background-color: #fafbfc;
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            color: #111;
+        }
+
+        /* Barra superior estilo mockup */
+        .topbar-detalle {
+            background: #ffffff;
+            padding: 16px 36px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #ececec;
+        }
+        .btn-circle-back {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #f2f2f2;
+            color: #222;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+        .btn-circle-back:hover {
+            background-color: #e4e4e4;
+        }
+        .topbar-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin: 0;
+        }
+
+        /* Tarjeta principal */
+        .detalle-card {
+            background: #ffffff;
+            max-width: 620px;
+            margin: 38px auto 60px auto;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            border: 1px solid #ececec;
+        }
+
+        /* Contenedor de imagen con contador 1/1 */
+        .imagen-wrapper {
+            position: relative;
+            width: 100%;
+            height: 330px;
+            background-color: #1a1a1a;
+        }
+        .detalle-imagen {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .imagen-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 13px;
+            background-color: #f1f3f5;
+        }
+        .foto-contador {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .detalle-contenido {
+            padding: 28px 34px 30px 34px;
+        }
+
+        /* Fila de estado y fecha */
+        .meta-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .badge-estado {
+            padding: 4px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .estado-reciente { background-color: #f6ff00; color: #111; }
+        .estado-proceso  { background-color: #f6ff00; color: #111; }
+        .estado-cerrada  { background-color: #ff9800; color: #fff; }
+
+        .detalle-fecha {
+            color: #7a7a7a;
+            font-size: 11px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Tipo y Título */
+        .detalle-tipo {
+            color: #f98006;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .detalle-titulo {
+            font-size: 21px;
+            color: #111;
+            margin: 0 0 18px 0;
+            font-weight: 700;
+        }
+
+        .divisor-suave {
+            border: 0;
+            border-top: 1px solid #f0f0f0;
+            margin: 18px 0;
+        }
+
+        .detalle-seccion {
+            font-size: 12px;
+            font-weight: 700;
+            color: #222;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .detalle-texto {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.6;
+            margin: 0 0 10px 0;
+        }
+
+        /* Mapa compacto centrado estilo mockup */
+        .mapa-centrado-box {
+            max-width: 300px;
+            margin: 14px auto 8px auto;
+        }
+        #map {
+            height: 220px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            z-index: 1;
+        }
+
+        /* Desplegable inferior: Ver más información de la denuncia */
+        .toggle-mas-info {
+            background: none;
+            border: none;
+            padding: 4px 0;
+            color: #b86b00;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .toggle-mas-info:hover {
+            color: #f98006;
+        }
+        .panel-mas-info {
+            display: none;
+            margin-top: 14px;
+            padding: 14px 16px;
+            background-color: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid #eeeeee;
+            font-size: 12px;
+            color: #444;
+        }
+        .panel-mas-info.abierto {
+            display: block;
+        }
+        .panel-mas-info p {
+            margin: 6px 0;
+        }
+
+        /* Soporte modo oscuro */
+        body.dark-mode {
+            background-color: #121212;
+            color: #f1f1f1;
+        }
+        body.dark-mode .topbar-detalle,
+        body.dark-mode .detalle-card {
+            background-color: #1e1e1e;
+            border-color: #2e2e2e;
+        }
+        body.dark-mode .topbar-title,
+        body.dark-mode .detalle-titulo,
+        body.dark-mode .detalle-seccion {
+            color: #ffffff;
+        }
+        body.dark-mode .detalle-texto {
+            color: #cccccc;
+        }
+        body.dark-mode .divisor-suave {
+            border-top-color: #2e2e2e;
+        }
+        body.dark-mode .panel-mas-info {
+            background-color: #252525;
+            border-color: #333333;
+            color: #dddddd;
+        }
+        body.dark-mode .btn-circle-back {
+            background-color: #2c2c2c;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    {% set meses = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] %}
+
+    <!-- Barra superior -->
+    <header class="topbar-detalle">
+        <a href="{{ url_for('muro') if session.get('usuario_id') else url_for('index') }}" class="btn-circle-back" title="Volver">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <h1 class="topbar-title">Denuncia Ciudadana</h1>
+    </header>
+
+    <main>
+        <div class="detalle-card">
+            
+            <!-- Imagen superior con insignia 1/1 -->
+            <div class="imagen-wrapper">
+                {% if d.ruta_imagen %}
+                    <img src="{{ url_for('static', filename='uploads/' + d.ruta_imagen) }}" alt="Evidencia de denuncia" class="detalle-imagen">
+                    <span class="foto-contador">
+                        <i class="fa-regular fa-image"></i> 1 / 1
+                    </span>
+                {% else %}
+                    <div class="imagen-placeholder">
+                        <i class="fa-regular fa-image" style="font-size: 28px; margin-bottom: 8px;"></i>
+                        Sin imagen adjunta
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="detalle-contenido">
+                
+                <!-- Estado y fecha formateada en español -->
+                <div class="meta-superior">
+                    <span class="badge-estado 
+                        {% if d.estado == 'Reciente' %}estado-reciente
+                        {% elif d.estado == 'En Proceso' %}estado-proceso
+                        {% else %}estado-cerrada{% endif %}">
+                        {{ 'En proceso' if d.estado == 'En Proceso' else d.estado }}
+                    </span>
+
+                    <span class="detalle-fecha">
+                        <i class="fa-regular fa-calendar"></i>
+                        {% if d.fecha %}
+                            {{ d.fecha.day }} de {{ meses[d.fecha.month] }} de {{ d.fecha.year }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Tipo y Título -->
+                <span class="detalle-tipo">TIPO DE DENUNCIA</span>
+                <h2 class="detalle-titulo">Denuncia por: {{ d.categoria }}</h2>
+
+                <hr class="divisor-suave">
+
+                <!-- Descripción -->
+                <h3 class="detalle-seccion">Descripción de denuncia:</h3>
+                <p class="detalle-texto">{{ d.descripcion }}</p>
+
+                <hr class="divisor-suave">
+
+                <!-- Ubicación -->
+                <h3 class="detalle-seccion">
+                    <i class="fa-solid fa-location-dot"></i> Ubicación del lugar:
+                </h3>
+                
+                {% if d.latitud and d.longitud %}
+                    <div class="mapa-centrado-box">
+                        <div id="map"></div>
+                    </div>
+                    
+                    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                    <script>
+                        var lat = parseFloat("{{ d.latitud }}");
+                        var lng = parseFloat("{{ d.longitud }}");
+
+                        var map = L.map('map', {
+                            zoomControl: false,
+                            attributionControl: false
+                        }).setView([lat, lng], 16);
+
+                        // Capa gratuita de OpenStreetMap (sin necesidad de API key)
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            maxZoom: 19
+                        }).addTo(map);
+
+                        var iconoRojo = L.divIcon({
+                            className: 'custom-pin',
+                            html: '<i class="fa-solid fa-location-dot" style="color: #e53935; font-size: 26px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));"></i>',
+                            iconSize: [26, 26],
+                            iconAnchor: [13, 26]
+                        });
+
+                        L.marker([lat, lng], { icon: iconoRojo }).addTo(map);
+
+                        setTimeout(function () {
+                            map.invalidateSize();
+                        }, 200);
+                    </script>
+                {% else %}
+                    <div style="background: #f8f9fa; padding: 18px; text-align: center; border-radius: 12px; color: #888; font-size: 12px; max-width: 300px; margin: 12px auto;">
+                        <i class="fa-solid fa-map-location-dot" style="font-size: 22px; margin-bottom: 8px; display: block;"></i>
+                        No se adjuntó ubicación a esta denuncia.
+                    </div>
+                {% endif %}
+
+                <hr class="divisor-suave" style="margin-top: 24px;">
+
+                <!-- Desplegable inferior -->
+                <button type="button" class="toggle-mas-info" onclick="toggleInfoExtra()">
+                    <span>Ver más información de la denuncia</span>
+                    <i class="fa-solid fa-chevron-down" id="icono-mas-info"></i>
+                </button>
+
+                <div class="panel-mas-info" id="panel-mas-info">
+                    <p><strong>Código de seguimiento:</strong> {{ d.token if d.token else '#' ~ d.id }}</p>
+                    <p><strong>Estado actual:</strong> {{ d.estado }}</p>
+                    <p><strong>Categoría registrada:</strong> {{ d.categoria }}</p>
+                    {% if d.latitud and d.longitud %}
+                        <p><strong>Coordenadas:</strong> {{ d.latitud }}, {{ d.longitud }}</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleInfoExtra() {
+            const panel = document.getElementById('panel-mas-info');
+            const icono = document.getElementById('icono-mas-info');
+            panel.classList.toggle('abierto');
+            if (panel.classList.contains('abierto')) {
+                icono.classList.remove('fa-chevron-down');
+                icono.classList.add('fa-chevron-up');
+            } else {
+                icono.classList.remove('fa-chevron-up');
+                icono.classList.add('fa-chevron-down');
+            }
+        }
+    </script>
+
+</body>
+</html>

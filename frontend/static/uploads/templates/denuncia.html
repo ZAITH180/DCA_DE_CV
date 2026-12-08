@@ -6,8 +6,6 @@
     <title>D.C.A DE S.V - Publicar Denuncia</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
-
 </head>
 <body>
 
@@ -20,17 +18,28 @@
 
     <main class="main-container">
         <div class="card" style="max-width: 850px; width: 100%; padding: 40px; position: relative;">
-            <a href="{{ url_for('muro') }}" style="position: absolute; top: 20px; right: 25px; font-size: 24px; text-decoration: none; color: #000; font-weight: 600;">&times;</a>
+            {% set destino_cerrar = url_for('muro') if session.get('usuario_id') else url_for('index') %}
+            <a href="{{ destino_cerrar }}" style="position: absolute; top: 20px; right: 25px; font-size: 24px; text-decoration: none; color: #000; font-weight: 600;" aria-label="Cerrar">&times;</a>
 
             <h1 class="card-title" style="text-align: left; font-size: 24px; margin-bottom: 5px;">Publica tu denuncia</h1>
             <p class="card-subtitle" style="text-align: left; margin-bottom: 30px;">Llene los campos con la información de su denuncia</p>
-            
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div style="margin-bottom: 18px; padding: 10px 14px; border-radius: 8px; background: #ffe5e5; color: #b00020; font-size: 13px; font-weight: 600;">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
             <!-- IMPORTANTE: enctype="multipart/form-data" para enviar archivos -->
             <form action="{{ url_for('publicar_denuncia') }}" method="POST" enctype="multipart/form-data" style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-                
+
                 <div>
                     <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Multimedia de Respaldo</label>
-                    
+
                     <!-- Input real para la foto, pero lo ocultamos y usamos un label estilizado -->
                     <input type="file" name="foto" id="foto" accept="image/*" style="display: none;" onchange="mostrarNombreArchivo()">
                     <label for="foto" style="display: block; border: 2px dashed #e0e0e0; border-radius: 12px; padding: 30px; text-align: center; background: #fafafa; margin-bottom: 25px; cursor: pointer;">
@@ -39,7 +48,7 @@
                     </label>
 
                     <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Ubicación de la denuncia:</label>
-                    
+
                     <!-- Campos ocultos para latitud y longitud -->
                     <input type="hidden" name="latitud" id="latitud">
                     <input type="hidden" name="longitud" id="longitud">
@@ -72,7 +81,6 @@
     </main>
 
     <script>
-        // 1. Mostrar el nombre de la foto seleccionada
         function mostrarNombreArchivo() {
             const input = document.getElementById('foto');
             const texto = document.getElementById('texto-archivo');
@@ -82,10 +90,9 @@
             }
         }
 
-        // 2. Obtener geolocalización con la API del navegador
         function obtenerUbicacion() {
             const estado = document.getElementById('estado-ubicacion');
-            
+
             if (!navigator.geolocation) {
                 estado.innerHTML = "❌ Tu navegador no soporta geolocalización.";
                 return;
@@ -96,18 +103,16 @@
 
             navigator.geolocation.getCurrentPosition(
                 (position) => {
-                    // Si el usuario acepta compartir ubicación
                     const lat = position.coords.latitude;
                     const lng = position.coords.longitude;
-                    
+
                     document.getElementById('latitud').value = lat;
                     document.getElementById('longitud').value = lng;
-                    
+
                     estado.innerHTML = "✅ Ubicación capturada: " + lat.toFixed(4) + ", " + lng.toFixed(4);
                     estado.style.color = "#28a745";
                 },
-                (error) => {
-                    // Si el usuario niega el permiso
+                () => {
                     estado.innerHTML = "❌ Permiso denegado. No se pudo obtener la ubicación.";
                     estado.style.color = "#dc3545";
                 }

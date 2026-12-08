@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Tu Perfil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: #fafbfc;
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            color: #111;
+        }
+        .topbar-perfil {
+            background: #ffffff;
+            padding: 16px 36px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #ececec;
+        }
+        .btn-circle-back {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #f2f2f2;
+            color: #222;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .topbar-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .perfil-container {
+            max-width: 960px;
+            margin: 38px auto;
+            padding: 0 28px;
+        }
+        .perfil-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .perfil-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .avatar-img {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e5e7eb;
+        }
+        .perfil-nombre {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: #1f2937;
+        }
+        .perfil-sub {
+            font-size: 12px;
+            color: #6b7280;
+            margin: 0;
+        }
+        .perfil-acciones {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .campana-btn {
+            position: relative;
+            color: #1f2937;
+            font-size: 20px;
+            text-decoration: none;
+        }
+        .campana-badge {
+            position: absolute;
+            top: -5px;
+            right: -7px;
+            background-color: #f98006;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-publicar {
+            background-color: #2b2b2b;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 26px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .grid-denuncias {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 22px;
+        }
+        .card-denuncia {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #ececec;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: transform 0.15s ease;
+        }
+        .card-denuncia:hover {
+            transform: translateY(-2px);
+        }
+        .card-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background-color: #f1f3f5;
+            display: block;
+        }
+        .card-body {
+            padding: 14px 16px 18px 16px;
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .badge-estado {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 5px;
+        }
+        .estado-reciente { background-color: #f6ff00; color: #111; }
+        .estado-proceso  { background-color: #2962ff; color: #fff; }
+        .estado-cerrada  { background-color: #ff9800; color: #fff; }
+        .card-fecha {
+            font-size: 10px;
+            color: #888;
+        }
+        .card-titulo {
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #111;
+        }
+        .card-desc {
+            font-size: 11px;
+            color: #6b7280;
+            line-height: 1.45;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar-perfil">
+        <a href="{{ url_for('perfil') if not es_anonimo else url_for('index') }}" class="btn-circle-back" title="Volver">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <h1 class="topbar-title">Tu Perfil</h1>
+    </header>
+
+    <main class="perfil-container">
+        <div class="perfil-header">
+            <div class="perfil-info">
+                <img src="{{ url_for('static', filename='assets/image 11.png') }}" alt="Avatar" class="avatar-img">
+                <div>
+                    <h2 class="perfil-nombre">{{ nombre_perfil }}</h2>
+                    <p class="perfil-sub">
+                        {{ denuncias|length }} {{ 'publicación' if denuncias|length == 1 else 'publicaciones' }} •
+                    </p>
+                </div>
+            </div>
+
+            <div class="perfil-acciones">
+                {% if not es_anonimo %}
+                    <a href="{{ url_for('notificaciones') }}" class="campana-btn" title="Notificaciones">
+                        <i class="fa-regular fa-bell"></i>
+                        {% if notificaciones_count > 0 %}
+                            <span class="campana-badge">{{ notificaciones_count }}</span>
+                        {% endif %}
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('anonimo') if es_anonimo else url_for('denuncia') }}" class="btn-publicar">Publicar</a>
+            </div>
+        </div>
+
+        <div class="grid-denuncias">
+            {% for d in denuncias %}
+                <a href="{{ url_for('ver_denuncia', id=d.id) }}" class="card-denuncia">
+                    {% if d.ruta_imagen %}
+                        <img src="{{ url_for('static', filename='uploads/' + d.ruta_imagen) }}" alt="Evidencia" class="card-img">
+                    {% else %}
+                        <div class="card-img"></div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="card-top">
+                            <span class="badge-estado
+                                {% if d.estado == 'Reciente' %}estado-reciente
+                                {% elif d.estado == 'En Proceso' %}estado-proceso
+                                {% else %}estado-cerrada{% endif %}">
+                                {{ d.estado }}
+                            </span>
+                            <span class="card-fecha">{{ d.fecha.strftime('%d/%m/%Y') if d.fecha else '' }}</span>
+                        </div>
+                        <h3 class="card-titulo">Denuncia por: <strong>{{ d.categoria }}</strong></h3>
+                        <p class="card-desc">{{ d.descripcion }}</p>
+                    </div>
+                </a>
+            {% else %}
+                <p class="perfil-sub">Aún no has realizado publicaciones.</p>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

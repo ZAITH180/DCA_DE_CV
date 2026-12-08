@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Tu cuenta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode-html');
+            document.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('dark-mode');
+            });
+        }
+    </script>
+
+    <style>
+        html.dark-mode-html {
+            background-color: #121212 !important;
+        }
+        body {
+            background-color: #fafbfc;
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            color: #111;
+        }
+        .topbar-cuenta {
+            background: #ffffff;
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .topbar-back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #000;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .main-cuenta {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .box-cuenta {
+            background: #ffffff;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+        }
+        .tarjeta-usuario {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .avatar-usuario {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #f1f3f5;
+        }
+        .nombre-usuario {
+            margin: 0 0 2px 0;
+            font-size: 16px;
+            color: #111;
+            font-weight: 700;
+        }
+        .link-ver-perfil {
+            color: #f98006;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .link-ver-perfil:hover {
+            text-decoration: underline;
+        }
+        .fila-opcion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            text-decoration: none;
+            color: #111;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.15s ease;
+        }
+        .fila-opcion:hover {
+            background-color: #f9fafb;
+        }
+        .fila-borde {
+            border-bottom: 1px solid #f2f2f2;
+        }
+        .flecha-opcion {
+            color: #ccc;
+            font-size: 16px;
+        }
+        .box-cerrar {
+            margin-top: 15px;
+        }
+        .link-cerrar-sesion {
+            display: block;
+            padding: 16px 20px;
+            text-decoration: none;
+            color: #ff4d4d;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.15s ease;
+        }
+        .link-cerrar-sesion:hover {
+            background-color: #fff5f5;
+        }
+
+        /* Modo oscuro */
+        body.dark-mode {
+            background-color: #121212;
+            color: #f1f1f1;
+        }
+        body.dark-mode .topbar-cuenta,
+        body.dark-mode .box-cuenta {
+            background-color: #1e1e1e;
+            border-color: #2e2e2e;
+        }
+        body.dark-mode .topbar-back,
+        body.dark-mode .nombre-usuario,
+        body.dark-mode .fila-opcion {
+            color: #ffffff;
+        }
+        body.dark-mode .fila-borde {
+            border-bottom-color: #2c2c2c;
+        }
+        body.dark-mode .fila-opcion:hover {
+            background-color: #262626;
+        }
+        body.dark-mode .link-cerrar-sesion:hover {
+            background-color: rgba(255, 77, 77, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar-cuenta">
+        <a href="{{ url_for('muro') }}" class="topbar-back">
+            <span style="font-size: 18px;">‹</span> Tu cuenta
+        </a>
+    </header>
+
+    <main class="main-cuenta">
+
+        <div class="box-cuenta tarjeta-usuario">
+            <img src="{{ url_for('static', filename='assets/image 11.png') }}" alt="Avatar" class="avatar-usuario">
+            <div>
+                <h2 class="nombre-usuario">{{ usuario.username }}</h2>
+                <a href="{{ url_for('ver_perfil') }}" class="link-ver-perfil">Ver perfil</a>
+            </div>
+        </div>
+
+        <div class="box-cuenta">
+            <a href="{{ url_for('configuracion') }}" class="fila-opcion fila-borde">
+                Configuración <span class="flecha-opcion">›</span>
+            </a>
+            <a href="{{ url_for('terminos') }}" class="fila-opcion">
+                Leer términos y condiciones <span class="flecha-opcion">›</span>
+            </a>
+        </div>
+
+        <div class="box-cuenta box-cerrar">
+            <a href="{{ url_for('logout') }}" class="link-cerrar-sesion">
+                Cerrar sesión
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>
