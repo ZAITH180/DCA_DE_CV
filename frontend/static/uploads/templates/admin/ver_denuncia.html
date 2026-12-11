@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.C.A DE S.V - Denuncia #{{ '%03d' % denuncia.id if denuncia and denuncia.id else '001' }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --bg-outer: #18181b;
+            --bg-sheet: #ffffff;
+            --text-main: #18181b;
+            --text-muted: #6b7280;
+            --text-placeholder: #9ca3af;
+            --accent: #f98006;
+            --btn-dark: #262626;
+            --btn-dark-hover: #111111;
+            --border-light: #e5e7eb;
+            --border-soft: #f1f5f9;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-outer);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 12px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .denuncia-sheet {
+            max-width: 780px;
+            margin: 0 auto;
+            background-color: var(--bg-sheet);
+            border-radius: 6px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            padding-bottom: 44px;
+        }
+
+        /* Header superior: < Denuncia */
+        .sheet-topbar {
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-back-denuncia {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+
+        .btn-back-denuncia:hover {
+            background-color: #f3f4f6;
+        }
+
+        .flash-box {
+            margin: 16px 36px 0 36px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .flash-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .flash-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Evidencia principal */
+        .evidencia-hero-wrap {
+            padding: 20px 36px 12px 36px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .evidencia-hero-box {
+            position: relative;
+            width: 100%;
+            max-width: 460px;
+            height: 225px;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #f3f4f6;
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .evidencia-hero-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .evidencia-sin-foto {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .evidencia-contador {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            background: rgba(17, 24, 39, 0.78);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Cuerpo del reporte */
+        .sheet-body {
+            padding: 8px 36px 0 36px;
+        }
+
+        .meta-status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0 14px 0;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .badge-estado-top {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            background-color: #f6ff00;
+            color: #111111;
+        }
+
+        .badge-estado-top.proceso {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .badge-estado-top.cerrada {
+            background-color: #f97316;
+            color: #ffffff;
+        }
+
+        .fecha-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .tipo-reporte-label {
+            margin-top: 14px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .denuncia-titulo {
+            margin: 4px 0 16px 0;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-soft);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .bloque-campo {
+            padding: 12px 0 16px 0;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .bloque-titulo {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .descripcion-texto {
+            margin: 0;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        /* Mapa */
+        .mapa-frame {
+            width: 100%;
+            height: 210px;
+            border-radius: 4px;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            background-color: #eef2f6;
+        }
+
+        /* Sección Administrar denuncia */
+        .admin-section-header {
+            margin: 22px 0 14px 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .accion-card-bloque {
+            margin-bottom: 24px;
+        }
+
+        .campo-etiqueta {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 7px;
+        }
+
+        .select-linea {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .select-linea:focus,
+        .textarea-admin:focus {
+            border-color: var(--accent);
+        }
+
+        .textarea-admin {
+            width: 100%;
+            min-height: 115px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+        }
+
+        .textarea-admin::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        .btn-centrado-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .btn-enviar-accion {
+            background-color: var(--btn-dark);
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 7px 26px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-enviar-accion:hover {
+            background-color: var(--btn-dark-hover);
+        }
+
+        /* Bitácora de seguimiento */
+        .historial-wrap {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .historial-item {
+            background-color: #f9fafb;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+
+        .historial-top {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .historial-fecha {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .historial-detalle {
+            color: #4b5563;
+            margin: 0;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+                background-color: var(--bg-sheet);
+            }
+            .denuncia-sheet {
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .sheet-topbar,
+            .evidencia-hero-wrap,
+            .sheet-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+            .flash-box {
+                margin-left: 18px;
+                margin-right: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="denuncia-sheet">
+        <!-- Encabezado superior -->
+        <div class="sheet-topbar">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-back-denuncia">
+                <i class="fa-solid fa-chevron-left" style="font-size: 11px;"></i>
+                <span>Denuncia</span>
+            </a>
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">
+                #{{ '%03d' % denuncia.id if denuncia and denuncia.id else '001' }}
+            </span>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-box {{ 'flash-success' if category == 'success' else 'flash-error' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Imagen de evidencia -->
+        <div class="evidencia-hero-wrap">
+            <div class="evidencia-hero-box">
+                {% if denuncia and denuncia.ruta_imagen %}
+                    <img src="{{ url_for('static', filename='uploads/' + denuncia.ruta_imagen) }}"
+                         alt="Evidencia de denuncia">
+                    <span class="evidencia-contador">
+                        <i class="fa-regular fa-eye"></i> 1/1
+                    </span>
+                {% else %}
+                    <div class="evidencia-sin-foto">
+                        <i class="fa-regular fa-image" style="font-size: 22px;"></i>
+                        <span>Sin evidencia fotográfica adjunta</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Contenido de la denuncia -->
+        <div class="sheet-body">
+            <div class="meta-status-row">
+                {% set est = denuncia.estado if denuncia and denuncia.estado else 'Reciente' %}
+                <span class="badge-estado-top {{ 'proceso' if est == 'En Proceso' else ('cerrada' if est == 'Cerrada' else '') }}">
+                    {{ 'Reportada' if est == 'Reciente' else est }}
+                </span>
+                <span class="fecha-meta">
+                    Fecha: {{ denuncia.fecha.strftime('%d/%m/%Y') if denuncia and denuncia.fecha else '05/05/2026' }}
+                </span>
+            </div>
+
+            <div class="tipo-reporte-label">TIPO DE REPORTE</div>
+            <h1 class="denuncia-titulo">
+                Denuncia por: {{ denuncia.categoria if denuncia and denuncia.categoria else 'Vandalización' }}
+            </h1>
+
+            <div class="bloque-campo">
+                <h2 class="bloque-titulo">Descripción de denuncia:</h2>
+                <p class="descripcion-texto">
+                    {{ denuncia.descripcion if denuncia and denuncia.descripcion else 'Sin descripción registrada.' }}
+                </p>
+            </div>
+
+            <div class="bloque-campo">
+                <h2 class="bloque-titulo">
+                    <i class="fa-solid fa-location-dot" style="color: var(--accent);"></i>
+                    <span>Ubicación del lugar:</span>
+                </h2>
+                <div id="mapaDenuncia" class="mapa-frame"></div>
+            </div>
+
+            <!-- Administrar denuncia -->
+            <h2 class="admin-section-header">Administrar denuncia:</h2>
+
+            <!-- 1. Enviar a departamento/s -->
+            <form method="POST" action="{{ url_for('admin_enviar_departamento', id=denuncia.id) }}" class="accion-card-bloque">
+                <label for="departamentoSelect" class="campo-etiqueta">Enviar a departamento/s:</label>
+                <select id="departamentoSelect" name="departamento" class="select-linea" required>
+                    <option value="" disabled {{ 'selected' if not denuncia.departamento else '' }}>Departamento que cubre tu denuncia</option>
+                    {% set lista_areas = areas_municipales or (
+                        'Delegación Contravencional Municipal',
+                        'Unidad de Medio Ambiente',
+                        'Cuerpo de Agentes Municipales (CAM)',
+                        'Unidad de Desarrollo Urbano y Catastro',
+                        'Gerencia de Servicios Municipales / Mantenimiento'
+                    ) %}
+                    {% for area in lista_areas %}
+                        <option value="{{ area }}" {{ 'selected' if denuncia.departamento == area else '' }}>{{ area }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="detallesDepartamento" class="campo-etiqueta">
+                    Detalles para el departamento (De parte de la administración de DCA):
+                </label>
+                <textarea id="detallesDepartamento" name="detalles_departamento" class="textarea-admin"
+                          placeholder="Agregar comentario para el departamento">{{ denuncia.comentario_admin or '' }}</textarea>
+
+                <div class="btn-centrado-wrap">
+                    <button type="submit" class="btn-enviar-accion">Enviar</button>
+                </div>
+            </form>
+
+            <!-- 2. Rechazar denuncia -->
+            <form method="POST" action="{{ url_for('admin_rechazar_denuncia', id=denuncia.id) }}" class="accion-card-bloque">
+                <label for="motivoRechazo" class="campo-etiqueta">Rechazar denuncia:</label>
+                <select id="motivoRechazo" name="motivo_rechazo" class="select-linea" required>
+                    <option value="" disabled {{ 'selected' if not denuncia.motivo_rechazo else '' }}>Motivo de rechazo: No existe prueba/denuncia, Spam, Denuncia con falta de evidencia</option>
+                    <option value="No existe prueba/denuncia" {{ 'selected' if denuncia.motivo_rechazo == 'No existe prueba/denuncia' else '' }}>No existe prueba/denuncia</option>
+                    <option value="Spam" {{ 'selected' if denuncia.motivo_rechazo == 'Spam' else '' }}>Spam</option>
+                    <option value="Denuncia con falta de evidencia" {{ 'selected' if denuncia.motivo_rechazo == 'Denuncia con falta de evidencia' else '' }}>Denuncia con falta de evidencia</option>
+                </select>
+
+                <label for="detallesRechazo" class="campo-etiqueta">
+                    Detalles para el departamento (De parte de la administración de DCA):
+                </label>
+                <textarea id="detallesRechazo" name="detalles_rechazo" class="textarea-admin"
+                          placeholder="Agregar comentario">{{ denuncia.comentario_rechazo or '' }}</textarea>
+
+                <div class="btn-centrado-wrap">
+                    <button type="submit" class="btn-enviar-accion">Enviar</button>
+                </div>
+            </form>
+
+            {% if historial %}
+            <div class="historial-wrap">
+                <h3 class="bloque-titulo">Historial de seguimiento</h3>
+                {% for item in historial %}
+                    <div class="historial-item">
+                        <div class="historial-top">
+                            <span>
+                                {% if item.accion == 'envio_departamento' %}
+                                    Enviada a {{ item.departamento }}
+                                {% elif item.accion == 'rechazo' %}
+                                    Rechazada ({{ item.motivo }})
+                                {% else %}
+                                    Estado actualizado a {{ item.estado_resultante }}
+                                {% endif %}
+                            </span>
+                            <span class="historial-fecha">
+                                {{ item.fecha.strftime('%d/%m/%Y %H:%M') if item.fecha else '' }}
+                            </span>
+                        </div>
+                        {% if item.comentario %}
+                            <p class="historial-detalle">{{ item.comentario }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const rawLat = "{{ denuncia.latitud if denuncia and denuncia.latitud is not none else '' }}";
+            const rawLng = "{{ denuncia.longitud if denuncia and denuncia.longitud is not none else '' }}";
+
+            const parsedLat = parseFloat(rawLat);
+            const parsedLng = parseFloat(rawLng);
+
+            const lat = Number.isFinite(parsedLat) ? parsedLat : 13.6929;
+            const lng = Number.isFinite(parsedLng) ? parsedLng : -89.2182;
+
+            const mapEl = document.getElementById('mapaDenuncia');
+            if (typeof L !== 'undefined' && mapEl) {
+                const map = L.map('mapaDenuncia').setView([lat, lng], 16);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+                L.marker([lat, lng]).addTo(map);
+            }
+        });
+    </script>
+</body>
+</html>

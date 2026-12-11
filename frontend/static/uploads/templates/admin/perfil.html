@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu cuenta - Administración D.C.A DE S.V</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: #f9fafb;
+            color: #111827;
+            min-height: 100vh;
+        }
+
+        /* Barra superior */
+        .topbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f3f5;
+            padding: 18px 36px;
+            display: flex;
+            align-items: center;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #111827;
+            font-size: 16px;
+            font-weight: 700;
+            transition: opacity 0.2s;
+        }
+
+        .back-link:hover {
+            opacity: 0.75;
+        }
+
+        /* Contenedor centrado */
+        .container {
+            max-width: 520px;
+            margin: 44px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Tarjeta de perfil */
+        .profile-card {
+            background-color: #ffffff;
+            border: 1px solid #f1f3f5;
+            border-radius: 12px;
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .avatar-outer {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background-color: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .avatar-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2.5px solid #374151;
+            background-color: #f9fafb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .profile-info h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .ver-perfil-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: #f97316;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 0.2s;
+        }
+
+        .ver-perfil-link:hover {
+            color: #ea580c;
+        }
+
+        /* Tarjeta de opciones */
+        .menu-card {
+            background-color: #ffffff;
+            border: 1px solid #f1f3f5;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            text-decoration: none;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 1px solid #f3f4f6;
+            transition: background-color 0.15s;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background-color: #f9fafb;
+        }
+
+        .menu-item.logout {
+            color: #ef4444;
+        }
+
+        .menu-item.logout:hover {
+            background-color: #fef2f2;
+        }
+
+        .chevron {
+            color: #6b7280;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Tu cuenta</span>
+        </a>
+    </header>
+
+    <main class="container">
+        
+        <section class="profile-card">
+            <div class="avatar-outer">
+                <div class="avatar-circle">
+                    <svg width="52" height="52" viewBox="0 0 56 56" fill="none">
+                        
+                        <circle cx="28" cy="21" r="9.5" fill="#374151"/>
+                       
+                        <path d="M10 50C10 39.5 17.8 33.5 28 33.5C38.2 33.5 46 39.5 46 50" fill="#1d74c6"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="profile-info">
+                <h2>{{ admin_nombre }}</h2>
+                <a href="{{ url_for('admin_ver_perfil') }}" class="ver-perfil-link">Ver perfil</a>
+            </div>
+        </section>
+
+       
+        <section class="menu-card">
+            <a href="{{ url_for('admin_configuracion') }}" class="menu-item">
+                <span>Configuración</span>
+                <span class="chevron">&#8250;</span>
+            </a>
+
+            <a href="{{ url_for('admin_terminos') }}" class="menu-item">
+                <span>Leer términos y condiciones</span>
+                <span class="chevron">&#8250;</span>
+            </a>
+
+            <a href="{{ url_for('admin_logout') }}" class="menu-item logout">
+                <span>Cerrar sesión</span>
+            </a>
+        </section>
+    </main>
+
+</body>
+</html>

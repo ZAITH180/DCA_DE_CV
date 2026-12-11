@@ -17,9 +17,25 @@
             --text-main: #18181b;
             --text-muted: #71717a;
             --border-color: #e5e7eb;
+            --row-border: #f1f5f9;
+            --soft-fill: #f9fafb;
+            --switch-off: #d1d5db;
         }
 
-        * {
+        body.dark-mode {
+            --bg-app: #121214;
+            --sidebar-bg: #18181b;
+            --sidebar-hover: #27272a;
+            --card-bg: #1e1e22;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --border-color: #2e2e36;
+            --row-border: #27272f;
+            --soft-fill: #26262d;
+            --switch-off: #3f3f46;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -31,12 +47,13 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: background-color 0.2s, color 0.2s;
         }
 
         /* Topbar */
         .topbar {
             height: 64px;
-            background: #ffffff;
+            background: var(--card-bg);
             border-bottom: 1px solid var(--border-color);
             padding: 0 28px;
             display: flex;
@@ -72,6 +89,20 @@
             gap: 14px;
         }
 
+        .profile-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 999px;
+            transition: background-color 0.2s;
+        }
+
+        .profile-trigger:hover {
+            background-color: var(--soft-fill);
+        }
+
         .admin-chip {
             font-size: 12px;
             font-weight: 600;
@@ -84,7 +115,8 @@
             border-radius: 50%;
             object-fit: cover;
             border: 1px solid var(--border-color);
-            background-color: #f3f4f6;
+            background-color: var(--soft-fill);
+            display: block;
         }
 
         .btn-logout {
@@ -183,7 +215,11 @@
             overflow-x: auto;
         }
 
-        .page-header {
+        .page-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
             margin-bottom: 22px;
         }
 
@@ -197,6 +233,18 @@
             font-size: 12px;
             color: var(--text-muted);
             margin: 0;
+        }
+
+        .users-count-pill {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
         }
 
         .flash-msg {
@@ -246,7 +294,7 @@
         .stat-label {
             font-size: 12px;
             font-weight: 500;
-            color: #3f3f46;
+            color: var(--text-main);
         }
 
         .stat-num {
@@ -279,6 +327,18 @@
             color: #ffffff;
         }
 
+        .badge-derivada {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            background-color: var(--soft-fill);
+            border: 1px solid var(--border-color);
+            color: var(--accent);
+        }
+
         /* Barra de filtros y búsqueda */
         .toolbar-card {
             background: var(--card-bg);
@@ -304,14 +364,14 @@
             text-decoration: none;
             font-size: 11px;
             font-weight: 600;
-            color: #3f3f46;
+            color: var(--text-main);
             padding: 7px 14px;
             border-radius: 8px;
             transition: background-color 0.2s, color 0.2s;
         }
 
         .pill-btn:hover {
-            background-color: #f3f4f6;
+            background-color: var(--soft-fill);
         }
 
         .pill-btn.active {
@@ -341,6 +401,8 @@
             border-radius: 8px;
             font-family: 'Montserrat', sans-serif;
             font-size: 11px;
+            background: var(--card-bg);
+            color: var(--text-main);
             outline: none;
         }
 
@@ -360,7 +422,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 780px;
+            min-width: 860px;
         }
 
         th {
@@ -370,14 +432,14 @@
             color: var(--text-muted);
             padding: 14px 18px;
             border-bottom: 1px solid var(--border-color);
-            background-color: #fafafa;
+            background-color: var(--soft-fill);
         }
 
         td {
             padding: 16px 18px;
             font-size: 12px;
-            color: #27272a;
-            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--row-border);
             vertical-align: middle;
         }
 
@@ -386,9 +448,16 @@
         }
 
         .desc-cell {
-            color: #52525b;
-            max-width: 320px;
+            color: var(--text-muted);
+            max-width: 280px;
             line-height: 1.45;
+        }
+
+        .area-cell {
+            font-size: 11px;
+            color: var(--text-muted);
+            max-width: 190px;
+            line-height: 1.35;
         }
 
         .thumb-evidencia {
@@ -404,30 +473,38 @@
             width: 82px;
             height: 62px;
             border-radius: 8px;
-            background-color: #f4f4f5;
-            color: #a1a1aa;
+            background-color: var(--soft-fill);
+            color: var(--text-muted);
             font-size: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px dashed #d4d4d8;
+            border: 1px dashed var(--border-color);
         }
 
         .acciones-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .acciones-fila {
             display: flex;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
         }
 
-        .estado-select {
+        .estado-select,
+        .derivar-select {
             padding: 6px 8px;
             border-radius: 7px;
             border: 1px solid var(--border-color);
             font-family: 'Montserrat', sans-serif;
             font-size: 11px;
-            background: #ffffff;
-            color: #18181b;
+            background: var(--card-bg);
+            color: var(--text-main);
         }
 
         .btn-guardar {
@@ -446,6 +523,22 @@
             background-color: #111111;
         }
 
+        .btn-derivar {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-derivar:hover {
+            background-color: var(--accent-hover);
+        }
+
         .btn-ver {
             text-decoration: none;
             font-size: 11px;
@@ -455,19 +548,686 @@
 
         .seccion-secundaria {
             display: none;
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
             font-size: 13px;
-            color: #3f3f46;
+            color: var(--text-main);
         }
 
         .seccion-secundaria.visible {
             display: block;
         }
 
+        /* Gráficas de estadísticas */
+        .stats-panel-header {
+            margin-bottom: 18px;
+        }
+
+        .stats-panel-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: var(--text-main);
+        }
+
+        .stats-panel-header p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 18px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .chart-card h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 2px 0;
+            color: var(--text-main);
+        }
+
+        .chart-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin: 0 0 14px 0;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background-color: var(--accent);
+            display: inline-block;
+        }
+
+        .bar-chart-area {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            height: 190px;
+            padding: 24px 8px 10px 8px;
+            border-bottom: 1px solid var(--border-color);
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar-value {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .bar-fill {
+            width: 24px;
+            max-width: 100%;
+            background-color: var(--accent);
+            border-radius: 5px 5px 0 0;
+            transition: height 0.25s ease;
+            min-height: 0;
+        }
+
+        .bar-date {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 10px;
+            white-space: nowrap;
+        }
+
+        .category-row {
+            margin-bottom: 18px;
+        }
+
+        .category-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .category-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--soft-fill);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent);
+            border-radius: 999px;
+        }
+
+        .chart-footer-note {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--row-border);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Sección Administración de Usuarios */
+        .user-card-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .user-create-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .user-create-form {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr)) auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-group-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group-mini label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .form-group-mini input,
+        .form-group-mini select {
+            height: 36px;
+            padding: 0 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            color: var(--text-main);
+            background: var(--card-bg);
+        }
+
+        .btn-crear-user {
+            height: 36px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-crear-user:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .user-search-block {
+            margin-bottom: 14px;
+        }
+
+        .user-field-label,
+        .user-filter-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 7px;
+        }
+
+        .user-search-input-wrap {
+            position: relative;
+        }
+
+        .user-search-input-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .user-search-input-wrap input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px 0 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .user-filter-block {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .user-filter-label {
+            margin-bottom: 0;
+        }
+
+        .role-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .role-pill {
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .role-pill.active {
+            background: var(--sidebar-bg);
+            border-color: var(--sidebar-bg);
+            color: #ffffff;
+        }
+
+        .users-table-wrap {
+            overflow-x: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            background: transparent;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .users-table td {
+            padding: 14px;
+            font-size: 12px;
+            border-bottom: 1px solid var(--row-border);
+        }
+
+        .usr-id-col,
+        .usr-email-col {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .rol-select-pill {
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .btn-editar-user {
+            border: 1px solid var(--border-color);
+            background: var(--soft-fill);
+            color: var(--text-main);
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-editar-user:hover {
+            opacity: 0.9;
+        }
+
+        .users-pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .page-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-btn-num {
+            min-width: 28px;
+            height: 28px;
+            padding: 0 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .page-btn-num.active {
+            background: var(--sidebar-bg);
+            border-color: var(--sidebar-bg);
+            color: #ffffff;
+        }
+
+        .users-bottom-note {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .modal-backdrop-user {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop-user.open {
+            display: flex;
+        }
+
+        .modal-card-user {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 420px;
+            padding: 22px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-head-user {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-head-user h3 {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .modal-close-user {
+            border: none;
+            background: transparent;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-actions-user {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-cancel-user {
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Sección Configuración */
+        .settings-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .settings-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: var(--text-main);
+        }
+
+        .settings-card-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0 0 20px 0;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 0;
+            border-top: 1px solid var(--row-border);
+        }
+
+        .settings-row:first-of-type {
+            padding-top: 4px;
+        }
+
+        .settings-row:last-child {
+            padding-bottom: 4px;
+        }
+
+        .settings-row-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            padding: 16px 0;
+            border-top: 1px solid var(--row-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .settings-row-btn:hover .settings-item-title {
+            color: var(--accent);
+        }
+
+        .settings-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            transition: color 0.2s;
+        }
+
+        .settings-item-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch-control input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: var(--switch-off);
+            border-radius: 999px;
+            transition: background-color 0.2s;
+        }
+
+        .switch-slider::before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .switch-control input:checked + .switch-slider {
+            background-color: var(--accent);
+        }
+
+        .switch-control input:checked + .switch-slider::before {
+            transform: translateX(20px);
+        }
+
+        .normativa-chevron {
+            color: var(--text-muted);
+            font-size: 13px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .normativa-chevron.open {
+            transform: rotate(180deg);
+            color: var(--accent);
+        }
+
+        .normativa-collapse {
+            display: none;
+            padding-top: 8px;
+            padding-bottom: 6px;
+        }
+
+        .normativa-collapse.open {
+            display: block;
+        }
+
+        .normativa-header-doc {
+            margin-bottom: 14px;
+        }
+
+        .normativa-header-doc h4 {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .normativa-header-doc p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .normativa-section {
+            background-color: var(--soft-fill);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+        }
+
+        .normativa-section h5 {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .normativa-section p {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .normativa-section ul {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 12px;
+            color: var(--text-main);
+            line-height: 1.55;
+        }
+
+        .normativa-section li {
+            margin-bottom: 6px;
+        }
+
+        .normativa-nota {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background-color: var(--soft-fill);
+            border-left: 4px solid var(--accent);
+            font-size: 12px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1100px) {
+            .user-create-form {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
         @media (max-width: 960px) {
+            .stats-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -488,7 +1248,9 @@
         }
     </style>
 </head>
-<body>
+<body data-max-denuncia-id="{{ max_denuncia_id or 0 }}">
+
+    {% set empresas_externas = empresas_derivacion or ('AES', 'ANDA', 'FGR / PNC', 'Otra entidad externa') %}
 
     <!-- Barra superior -->
     <header class="topbar">
@@ -498,8 +1260,10 @@
         </a>
 
         <div class="topbar-right">
-            <span class="admin-chip">{{ admin_nombre }}</span>
-            <img src="{{ url_for('static', filename='assets/image 11.png') }}" alt="Perfil Admin" class="avatar-top">
+            <a href="{{ url_for('admin_perfil') }}" class="profile-trigger" title="Ver perfil de administrador">
+                <span class="admin-chip">{{ admin_nombre }}</span>
+                <img src="{{ url_for('static', filename='assets/image 11.png') }}" alt="Perfil Admin" class="avatar-top">
+            </a>
             <a href="{{ url_for('admin_logout') }}" class="btn-logout">
                 <i class="fa-solid fa-right-from-bracket"></i> Salir
             </a>
@@ -514,10 +1278,12 @@
                     <i class="fa-solid fa-circle-exclamation"></i>
                     <span>Denuncias</span>
                 </button>
-                <button type="button" class="nav-item" data-tab="usuarios" onclick="cambiarPestana('usuarios', this)">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Usuarios</span>
-                </button>
+                {% if puede_gestionar_usuarios %}
+                    <button type="button" class="nav-item" data-tab="usuarios" onclick="cambiarPestana('usuarios', this)">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Usuarios</span>
+                    </button>
+                {% endif %}
                 <button type="button" class="nav-item" data-tab="estadisticas" onclick="cambiarPestana('estadisticas', this)">
                     <i class="fa-solid fa-chart-column"></i>
                     <span>Estadísticas</span>
@@ -530,15 +1296,20 @@
 
             <div class="sidebar-footer">
                 <span class="rol-label">Rol actual</span>
-                <span class="rol-value">Administrador General</span>
+                <span class="rol-value">Administrador</span>
             </div>
         </aside>
 
         <!-- Área principal -->
         <main class="main-content">
-            <div class="page-header">
-                <h1 class="page-title">Gestión de Denuncias</h1>
-                <p class="page-subtitle">{{ total_denuncias }} denuncias registradas en la plataforma de atención ciudadana</p>
+            <div class="page-header-row">
+                <div>
+                    <h1 class="page-title" id="tituloPrincipal">Gestión de Denuncias</h1>
+                    <p class="page-subtitle" id="subtituloPrincipal">{{ total_denuncias }} denuncias registradas en la plataforma de atención ciudadana</p>
+                </div>
+                {% if puede_gestionar_usuarios %}
+                    <span class="users-count-pill" id="contadorUsuariosBadge">{{ usuarios|length }} usuarios</span>
+                {% endif %}
             </div>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -551,40 +1322,42 @@
                 {% endif %}
             {% endwith %}
 
-            <!-- Sección principal: Denuncias -->
-            <div id="seccion-denuncias">
-                <!-- Métricas -->
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <span class="stat-label">Ver total de denuncias</span>
-                            <i class="fa-regular fa-file-lines" style="color: #71717a;"></i>
-                        </div>
-                        <div class="stat-num">{{ total_denuncias }}</div>
-                    </div>
+            <div id="avisoNuevosReportes" class="flash-msg flash-success" style="display: none;"></div>
 
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <span class="badge badge-reciente">Reciente</span>
-                        </div>
-                        <div class="stat-num">{{ recientes }}</div>
+            <!-- Tarjetas de métricas (visibles en Denuncias y Estadísticas) -->
+            <div id="bloque-metricas" class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Ver total de denuncias</span>
+                        <i class="fa-regular fa-file-lines" style="color: #71717a;"></i>
                     </div>
-
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <span class="badge badge-proceso">En Proceso</span>
-                        </div>
-                        <div class="stat-num">{{ en_proceso }}</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <span class="badge badge-cerrada">Cerrada</span>
-                        </div>
-                        <div class="stat-num">{{ cerradas }}</div>
-                    </div>
+                    <div class="stat-num">{{ total_denuncias }}</div>
                 </div>
 
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="badge badge-reciente">Reciente</span>
+                    </div>
+                    <div class="stat-num">{{ recientes }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="badge badge-proceso">En Proceso</span>
+                    </div>
+                    <div class="stat-num">{{ en_proceso }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="badge badge-cerrada">Cerrada</span>
+                    </div>
+                    <div class="stat-num">{{ cerradas }}</div>
+                </div>
+            </div>
+
+            <!-- Sección principal: Denuncias -->
+            <div id="seccion-denuncias">
                 <!-- Filtros y búsqueda -->
                 <div class="toolbar-card">
                     <div class="filter-pills">
@@ -613,6 +1386,7 @@
                                 <th>ID</th>
                                 <th>Categoría</th>
                                 <th>Descripción</th>
+                                <th>Área / Derivación</th>
                                 <th>Estado</th>
                                 <th>Fecha</th>
                                 <th>Acciones</th>
@@ -620,11 +1394,19 @@
                         </thead>
                         <tbody>
                             {% for d in denuncias %}
+                                {% set area_elegida = d.area_municipal or d.departamento or 'Sin especificar' %}
+                                {% set empresa_enviada = d.derivada_a or '' %}
                                 <tr class="fila-denuncia"
-                                    data-buscar="#{{ '%03d' % d.id }} {{ d.id }} {{ d.categoria|lower }} {{ d.descripcion|lower }} {{ (d.token or '')|lower }}">
+                                    data-buscar="#{{ '%03d' % d.id }} {{ d.id }} {{ d.categoria|lower }} {{ d.descripcion|lower }} {{ area_elegida|lower }} {{ empresa_enviada|lower }} {{ (d.token or '')|lower }}">
                                     <td><strong>#{{ '%03d' % d.id }}</strong></td>
                                     <td><strong>{{ d.categoria }}</strong></td>
                                     <td class="desc-cell">{{ d.descripcion }}</td>
+                                    <td class="area-cell">
+                                        <div>{{ area_elegida }}</div>
+                                        {% if empresa_enviada %}
+                                            <span class="badge-derivada">Enviada a: {{ empresa_enviada }}</span>
+                                        {% endif %}
+                                    </td>
                                     <td>
                                         <span class="badge
                                             {% if d.estado == 'Reciente' %}badge-reciente
@@ -636,30 +1418,46 @@
                                     <td>{{ d.fecha.strftime('%d/%m/%Y') if d.fecha else '' }}</td>
                                     <td>
                                         <div class="acciones-box">
-                                            {% if d.ruta_imagen %}
-                                                <img src="{{ url_for('static', filename='uploads/' + d.ruta_imagen) }}"
-                                                     alt="Evidencia" class="thumb-evidencia">
-                                            {% else %}
-                                                <div class="thumb-vacio">Sin foto</div>
-                                            {% endif %}
+                                            <div class="acciones-fila">
+                                                {% if d.ruta_imagen %}
+                                                    <img src="{{ url_for('static', filename='uploads/' + d.ruta_imagen) }}"
+                                                         alt="Evidencia" class="thumb-evidencia">
+                                                {% else %}
+                                                    <div class="thumb-vacio">Sin foto</div>
+                                                {% endif %}
 
-                                            <form method="POST" action="{{ url_for('admin_cambiar_estado', id=d.id) }}"
-                                                  style="display: inline-flex; gap: 6px; align-items: center;">
-                                                <select name="estado" class="estado-select">
-                                                    <option value="Reciente" {{ 'selected' if d.estado == 'Reciente' else '' }}>Reciente</option>
-                                                    <option value="En Proceso" {{ 'selected' if d.estado == 'En Proceso' else '' }}>En Proceso</option>
-                                                    <option value="Cerrada" {{ 'selected' if d.estado == 'Cerrada' else '' }}>Cerrada</option>
+                                                <form method="POST" action="{{ url_for('admin_cambiar_estado', id=d.id) }}"
+                                                      style="display: inline-flex; gap: 6px; align-items: center;">
+                                                    <select name="estado" class="estado-select">
+                                                        <option value="Reciente" {{ 'selected' if d.estado == 'Reciente' else '' }}>Reciente</option>
+                                                        <option value="En Proceso" {{ 'selected' if d.estado == 'En Proceso' else '' }}>En Proceso</option>
+                                                        <option value="Cerrada" {{ 'selected' if d.estado == 'Cerrada' else '' }}>Cerrada</option>
+                                                    </select>
+                                                    <button type="submit" class="btn-guardar">Actualizar</button>
+                                                </form>
+
+                                                <a href="{{ url_for('ver_denuncia', id=d.id) }}" class="btn-ver">Ver detalle</a>
+                                            </div>
+
+                                            <!-- Enviar a empresa externa si la alcaldía no puede suplir la denuncia -->
+                                            <form method="POST" action="{{ url_for('admin_derivar_denuncia', id=d.id) }}"
+                                                  class="acciones-fila">
+                                                <select name="derivada_a" class="derivar-select" aria-label="Enviar a empresa externa">
+                                                    <option value="" {{ 'selected' if not empresa_enviada else '' }}>Enviar a empresa...</option>
+                                                    {% for emp in empresas_externas %}
+                                                        <option value="{{ emp }}" {{ 'selected' if empresa_enviada == emp else '' }}>{{ emp }}</option>
+                                                    {% endfor %}
                                                 </select>
-                                                <button type="submit" class="btn-guardar">Actualizar</button>
+                                                <button type="submit" class="btn-derivar" title="Enviar denuncia si la alcaldía no puede suplirla">
+                                                    <i class="fa-solid fa-paper-plane"></i> Enviar
+                                                </button>
                                             </form>
-
-                                            <a href="{{ url_for('ver_denuncia', id=d.id) }}" class="btn-ver">Ver detalle</a>
                                         </div>
                                     </td>
                                 </tr>
                             {% else %}
                                 <tr>
-                                    <td colspan="6" style="text-align: center; padding: 28px; color: #71717a;">
+                                    <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">
                                         No hay denuncias para mostrar con este filtro.
                                     </td>
                                 </tr>
@@ -669,30 +1467,410 @@
                 </div>
             </div>
 
-            <!-- Secciones laterales -->
-            <div id="seccion-usuarios" class="seccion-secundaria">
-                <h3 style="margin-top: 0;">Usuarios registrados</h3>
-                <p style="margin-bottom: 0;">Administra las cuentas ciudadanas desde la base de datos o agrega aquí un listado de usuarios si deseas gestionarlos desde el panel.</p>
-            </div>
+            <!-- Sección: Administración de usuarios (solo Administrador de sistema) -->
+            {% if puede_gestionar_usuarios %}
+                <div id="seccion-usuarios" class="seccion-secundaria">
+                    <div class="user-card-box" style="margin-bottom: 18px;">
+                        <div class="user-create-title">Crear nuevo usuario</div>
+                        <form method="POST" action="{{ url_for('admin_crear_usuario') }}" class="user-create-form">
+                            <div class="form-group-mini">
+                                <label>Nombre</label>
+                                <input type="text" name="username" placeholder="Nombre del usuario" required>
+                            </div>
+                            <div class="form-group-mini">
+                                <label>Correo electrónico</label>
+                                <input type="email" name="email" placeholder="correo@ejemplo.com" required>
+                            </div>
+                            <div class="form-group-mini">
+                                <label>Contraseña</label>
+                                <input type="password" name="password" placeholder="Contraseña" required>
+                            </div>
+                            <div class="form-group-mini">
+                                <label>Tipo de rol</label>
+                                <select name="rol">
+                                    <option value="usuario" selected>Usuario ciudadano</option>
+                                    <option value="Admin D.C.A">Admin D.C.A</option>
+                                    <option value="Admin AES">Admin AES</option>
+                                    <option value="Admin Anda">Admin Anda</option>
+                                    <option value="admin">Administrador de sistema</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-crear-user">
+                                <i class="fa-solid fa-user-plus"></i> Crear usuario
+                            </button>
+                        </form>
+                    </div>
 
+                    <div class="user-card-box">
+                        <div class="user-search-block">
+                            <label class="user-field-label">Buscar usuario</label>
+                            <div class="user-search-input-wrap">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="buscadorUsuarios"
+                                       placeholder="Buscar por ID, nombre o correo electrónico"
+                                       oninput="renderizarUsuarios(1)">
+                            </div>
+                        </div>
+
+                        <div class="user-filter-block">
+                            <span class="user-filter-label">Filtrar por rol</span>
+                            <div class="role-pills" id="filtroRoles">
+                                <button type="button" class="role-pill active" data-rol="todos" onclick="seleccionarRolFiltro(this.dataset.rol, this)">Todos los roles</button>
+                                <button type="button" class="role-pill" data-rol="usuario" onclick="seleccionarRolFiltro(this.dataset.rol, this)">Usuario ciudadano</button>
+                                <button type="button" class="role-pill" data-rol="Admin D.C.A" onclick="seleccionarRolFiltro(this.dataset.rol, this)">Admin D.C.A</button>
+                                <button type="button" class="role-pill" data-rol="Admin AES" onclick="seleccionarRolFiltro(this.dataset.rol, this)">Admin AES</button>
+                                <button type="button" class="role-pill" data-rol="Admin Anda" onclick="seleccionarRolFiltro(this.dataset.rol, this)">Admin Anda</button>
+                            </div>
+                        </div>
+
+                        <div class="users-table-wrap">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Correo electrónico</th>
+                                        <th>Tipo de rol</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpoTablaUsuarios">
+                                    {% for u in usuarios %}
+                                        <tr class="fila-usuario"
+                                            data-buscar="usr-{{ '%03d' % u.id }} {{ u.id }} {{ u.username|lower }} {{ u.email|lower }}"
+                                            data-rol="{{ u.rol }}">
+                                            <td class="usr-id-col">USR-{{ '%03d' % u.id }}</td>
+                                            <td><strong>{{ u.username }}</strong></td>
+                                            <td class="usr-email-col">{{ u.email }}</td>
+                                            <td>
+                                                <form method="POST" action="{{ url_for('admin_cambiar_rol_usuario', id=u.id) }}">
+                                                    <select name="rol" class="rol-select-pill" onchange="this.form.submit()">
+                                                        <option value="usuario" {{ 'selected' if u.rol == 'usuario' else '' }}>Usuario ciudadano</option>
+                                                        <option value="Admin D.C.A" {{ 'selected' if u.rol == 'Admin D.C.A' else '' }}>Admin D.C.A</option>
+                                                        <option value="Admin AES" {{ 'selected' if u.rol == 'Admin AES' else '' }}>Admin AES</option>
+                                                        <option value="Admin Anda" {{ 'selected' if u.rol == 'Admin Anda' else '' }}>Admin Anda</option>
+                                                        <option value="admin" {{ 'selected' if u.rol == 'admin' else '' }}>Administrador de sistema</option>
+                                                    </select>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="btn-editar-user"
+                                                        data-id="{{ u.id }}"
+                                                        data-nombre="{{ u.username }}"
+                                                        data-email="{{ u.email }}"
+                                                        data-rol="{{ u.rol }}"
+                                                        onclick="abrirModalDesdeBoton(this)">
+                                                    <i class="fa-solid fa-pen"></i> Correo / Clave
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                                                No hay usuarios en la base de datos.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="users-pagination-bar">
+                            <span id="textoPaginacionUsuarios">Mostrando 0 de 0 usuarios</span>
+                            <div class="page-controls" id="controlesPaginacionUsuarios"></div>
+                        </div>
+                    </div>
+
+                    <div class="users-bottom-note">
+                        <span>El rol predeterminado para nuevos usuarios es Usuario ciudadano</span>
+                        <span>Usuarios desde base de datos</span>
+                    </div>
+                </div>
+
+                <!-- Modal para modificar correo, rol y contraseña -->
+                <div id="modalEditarUsuario" class="modal-backdrop-user" onclick="if(event.target === this) cerrarModalUsuario()">
+                    <div class="modal-card-user">
+                        <div class="modal-head-user">
+                            <h3>Editar usuario</h3>
+                            <button type="button" class="modal-close-user" onclick="cerrarModalUsuario()">&times;</button>
+                        </div>
+                        <form id="formEditarUsuario" method="POST" action="">
+                            <div class="form-group-mini" style="margin-bottom: 12px;">
+                                <label>Nombre</label>
+                                <input type="text" name="username" id="editUserNombre" required>
+                            </div>
+                            <div class="form-group-mini" style="margin-bottom: 12px;">
+                                <label>Correo electrónico</label>
+                                <input type="email" name="email" id="editUserEmail" required>
+                            </div>
+                            <div class="form-group-mini" style="margin-bottom: 12px;">
+                                <label>Tipo de rol</label>
+                                <select name="rol" id="editUserRol">
+                                    <option value="usuario">Usuario ciudadano</option>
+                                    <option value="Admin D.C.A">Admin D.C.A</option>
+                                    <option value="Admin AES">Admin AES</option>
+                                    <option value="Admin Anda">Admin Anda</option>
+                                    <option value="admin">Administrador de sistema</option>
+                                </select>
+                            </div>
+                            <div class="form-group-mini" style="margin-bottom: 18px;">
+                                <label>Nueva contraseña (déjala vacía si no deseas cambiarla)</label>
+                                <input type="password" name="password" id="editUserPassword" placeholder="Escribe una nueva contraseña">
+                            </div>
+                            <div class="modal-actions-user">
+                                <button type="button" class="btn-cancel-user" onclick="cerrarModalUsuario()">Cancelar</button>
+                                <button type="submit" class="btn-crear-user">Guardar cambios</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Sección: Estadísticas -->
             <div id="seccion-estadisticas" class="seccion-secundaria">
-                <h3 style="margin-top: 0;">Resumen estadístico</h3>
-                <p style="margin-bottom: 0;">
-                    Total: <strong>{{ total_denuncias }}</strong> |
-                    Recientes: <strong>{{ recientes }}</strong> |
-                    En Proceso: <strong>{{ en_proceso }}</strong> |
-                    Cerradas: <strong>{{ cerradas }}</strong>
-                </p>
+                <div class="stats-panel-header">
+                    <h2>Estadísticas de denuncias</h2>
+                    <p>{{ subtitulo_estadisticas or 'Datos de ejemplo - Del 01 al 07 de noviembre de 2026' }}</p>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Denuncias por fecha</h3>
+                        <p class="chart-sub">Número de denuncias registradas por día</p>
+                        <div class="legend-item">
+                            <span class="legend-dot"></span>
+                            <span>Denuncias</span>
+                        </div>
+
+                        <div class="bar-chart-area">
+                            {% set lista_fechas = datos_fecha or [
+                                {'label': '01 nov', 'count': 0},
+                                {'label': '02 nov', 'count': 1},
+                                {'label': '03 nov', 'count': 0},
+                                {'label': '04 nov', 'count': 1},
+                                {'label': '05 nov', 'count': 0},
+                                {'label': '06 nov', 'count': 0},
+                                {'label': '07 nov', 'count': 1}
+                            ] %}
+                            {% set tope_fecha = max_fecha if (max_fecha and max_fecha > 0) else 1 %}
+                            {% for item in lista_fechas %}
+                                {% set altura_px = ((item.count / tope_fecha) * 125)|round(0)|int if item.count > 0 else 0 %}
+                                <div class="bar-col">
+                                    <span class="bar-value">{{ item.count }}</span>
+                                    <div class="bar-fill" data-height="{{ altura_px }}"></div>
+                                    <span class="bar-date">{{ item.label }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Denuncias por tipo</h3>
+                        <p class="chart-sub">Distribución por categoría</p>
+
+                        {% set lista_tipos = datos_tipo or [
+                            {'categoria': 'Alumbrado público', 'count': 1, 'pct': 33.3},
+                            {'categoria': 'Mantenimiento vial', 'count': 1, 'pct': 33.3},
+                            {'categoria': 'Vandalismo', 'count': 1, 'pct': 33.3}
+                        ] %}
+                        {% for cat in lista_tipos %}
+                            <div class="category-row">
+                                <div class="category-top">
+                                    <span class="category-name">{{ cat.categoria }}</span>
+                                    <span class="category-meta">{{ cat.count }} · {{ cat.pct }}%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" data-width="{{ cat.pct }}"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                        <div class="chart-footer-note">
+                            {% if es_ejemplo %}
+                                Total de ejemplo: 3 denuncias
+                            {% else %}
+                                Total registrado: {{ total_denuncias }} denuncias
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <!-- Sección: Configuración (3 opciones en un solo bloque) -->
             <div id="seccion-configuracion" class="seccion-secundaria">
-                <h3 style="margin-top: 0;">Configuración del portal administrativo</h3>
-                <p style="margin-bottom: 0;">Cuenta activa: <strong>{{ admin_nombre }}</strong>. Las credenciales iniciales del administrador se mantienen precargadas en la base de datos.</p>
+                <div class="settings-card">
+                    <h3 class="settings-card-title">Configuración</h3>
+                    <p class="settings-card-desc">Opciones generales del sistema y normativa aplicable</p>
+
+                    <!-- Opción 1: Modo oscuro (siempre visible) -->
+                    <div class="settings-row">
+                        <div>
+                            <p class="settings-item-title">Modo oscuro</p>
+                            <p class="settings-item-sub">Cambia el tema visual del panel administrativo</p>
+                        </div>
+                        <label class="switch-control" aria-label="Modo oscuro">
+                            <input type="checkbox" id="toggleModoOscuro" onchange="alternarModoOscuro(this.checked)">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Opción 2: Notificaciones de nuevos reportes (siempre visible) -->
+                    <div class="settings-row">
+                        <div>
+                            <p class="settings-item-title">Notificaciones de nuevos reportes</p>
+                            <p class="settings-item-sub">Recibir alertas inmediatas cuando ingresen nuevas denuncias</p>
+                        </div>
+                        <label class="switch-control" aria-label="Notificaciones de nuevos reportes">
+                            <input type="checkbox" id="toggleNotificacionesReportes" checked onchange="alternarNotificacionesReportes(this.checked)">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Opción 3: Normativa (desplegable al presionar) -->
+                    <button type="button" class="settings-row-btn" aria-expanded="false" aria-controls="panelNormativa" onclick="alternarNormativa()">
+                        <div>
+                            <p class="settings-item-title">Normativa</p>
+                            <p class="settings-item-sub">Presiona para desplegar las normativas y obligaciones del denunciante</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-down normativa-chevron" id="chevronNormativa"></i>
+                    </button>
+
+                    <div id="panelNormativa" class="normativa-collapse">
+                        <div class="normativa-header-doc">
+                            <h4>Normativas y Obligaciones del Denunciante</h4>
+                            <p>Marco Legal de El Salvador Aplicable a Software de Denuncias Municipales</p>
+                        </div>
+
+                        <div class="normativa-section">
+                            <h5>1. Veracidad y buena fe (Prohibición de denuncias falsas)</h5>
+                            <p>Todo denunciante está sujeto a responsabilidad penal y administrativa si utiliza la plataforma con malicia o falsedad:</p>
+                            <ul>
+                                <li><strong>No realizar denuncias calumniosas:</strong> Según el Código Penal de El Salvador, atribuir falsamente un delito a una persona sabiendo que es inocente constituye denuncia o acusación calumniosa, calumnia o difamación.</li>
+                                <li><strong>No simular hechos:</strong> Reportar infracciones o delitos inexistentes para movilizar recursos de la alcaldía constituye simulación de delitos.</li>
+                                <li><strong>Principio de buena fe administrativa:</strong> Conforme a la Ley de Procedimientos Administrativos (LPA), el ciudadano debe actuar con lealtad y veracidad al dirigirse a la administración pública.</li>
+                            </ul>
+                        </div>
+
+                        <div class="normativa-section">
+                            <h5>2. Autenticidad de la identidad (Exclusivo para el Modo con Registro)</h5>
+                            <p>Al optar por crear una cuenta con su DUI, fecha de nacimiento, teléfono y correo, el denunciante debe cumplir con:</p>
+                            <ul>
+                                <li><strong>No suplantar identidad:</strong> Ingresar un número de DUI o datos personales que pertenecen a otra persona es un delito tipificado en la Ley Especial contra los Delitos Informáticos y Conexos (LECDIC) y en el Código Penal (falsedad ideológica o suplantación de identidad).</li>
+                                <li><strong>Aceptación de notificaciones y citatorios:</strong> Al proporcionar medios de contacto directos, el usuario acepta recibir comunicaciones oficiales, requerimientos de aclaración o citatorios de la alcaldía para subsanar vacíos en la investigación, conforme a las reglas de notificación de la LPA.</li>
+                                <li><strong>Consentimiento de datos:</strong> Debe aceptar los términos de tratamiento de sus datos personales para fines estrictamente investigativos y administrativos, en cumplimiento con la normativa vigente de protección de datos en El Salvador.</li>
+                            </ul>
+                        </div>
+
+                        <div class="normativa-section">
+                            <h5>3. Licitud y autenticidad de la evidencia digital</h5>
+                            <p>Dado que el software permite subir imágenes, videos, audios y documentos, el denunciante debe garantizar que:</p>
+                            <ul>
+                                <li><strong>No manipulación de pruebas:</strong> Está prohibido alterar, editar maliciosamente o fabricar documentos, audios o imágenes digitales (delito de falsedad material/documental y delitos informáticos bajo la LECDIC).</li>
+                                <li><strong>Obtención lícita (Respeto a la intimidad):</strong> Conforme al Artículo 2 de la Constitución de El Salvador (derecho a la intimidad) y la LECDIC, la evidencia no debe obtenerse mediante interceptación ilegal de comunicaciones privadas, hackeo o invasión ilícita a la morada/privacidad de terceros. Las grabaciones o fotos en espacios públicos o donde el denunciante es parte de la conversación suelen ser admisibles, pero no así el espionaje digital.</li>
+                            </ul>
+                        </div>
+
+                        <div class="normativa-section">
+                            <h5>4. Responsabilidad en el seguimiento y resguardo de credenciales (Exclusivo para el Modo Anónimo)</h5>
+                            <p>Aunque el modo anónimo protege la identidad del usuario mediante un token único, el denunciante asume cargas específicas:</p>
+                            <ul>
+                                <li><strong>Deber de custodia del token:</strong> Al ser una credencial secreta que se muestra una sola vez (sin permitir capturas de pantalla), el usuario es el único responsable de anotarla y resguardarla. La alcaldía no tiene obligación legal de recuperar un acceso anónimo perdido.</li>
+                                <li><strong>Carga de revisión activa:</strong> Al no existir un canal de notificación automática (ni correo ni teléfono), el denunciante acepta que es su responsabilidad ingresar periódicamente con su token para revisar los mensajes de los administradores y responder a tiempo si desea que su caso avance.</li>
+                                <li><strong>Límites del anonimato:</strong> El anonimato administrativo protege al ciudadano frente a represalias, pero no lo exime de responsabilidad si utiliza el canal para proferir amenazas, extorsiones o delitos informáticos contra empleados municipales o terceros.</li>
+                            </ul>
+                        </div>
+
+                        <div class="normativa-section">
+                            <h5>5. Pertinencia y respeto en la denuncia</h5>
+                            <ul>
+                                <li><strong>Lenguaje respetuoso:</strong> Según la LPA y el ejercicio del derecho de petición (Art. 18 de la Constitución), las solicitudes y denuncias ante la autoridad deben formularse en términos respetuosos, evitando insultos, lenguaje de odio o amenazas hacia los funcionarios que procesan el caso.</li>
+                                <li><strong>Competencia municipal:</strong> El denunciante debe comprender que el canal es para hechos competencia de la alcaldía (ordenanzas municipales, servicios públicos, faltas administrativas o ética de empleados municipales). Si reporta delitos graves de competencia fiscal/policial, el uso de la app no sustituye la denuncia formal ante la Fiscalía General de la República (FGR) o la Policía Nacional Civil (PNC) cuando la ley exija comparecencia personal.</li>
+                            </ul>
+                        </div>
+
+                        <div class="normativa-nota">
+                            <strong>Nota de Implementación:</strong> Se recomienda presentar estas obligaciones como Términos y Condiciones de Uso de aceptación obligatoria antes de enviar cualquier denuncia, tanto en el registro de cuenta como en el acceso al modo anónimo.
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
 
     <script>
+        let rolFiltroActual = 'todos';
+        const POR_PAGINA_USUARIOS = 6;
+        const CLAVE_MODO_OSCURO = 'dca_admin_modo_oscuro';
+        const CLAVE_NOTIF_REPORTES = 'dca_admin_notif_reportes';
+        const CLAVE_ULTIMO_ID_VISTO = 'dca_admin_ultimo_id_denuncia';
+        const MAX_DENUNCIA_ID_ACTUAL = parseInt(document.body.dataset.maxDenunciaId || '0', 10) || 0;
+
+        function aplicarDimensionesGraficas() {
+            document.querySelectorAll('.bar-fill[data-height]').forEach(el => {
+                const h = parseFloat(el.dataset.height || '0');
+                el.style.height = `${Number.isFinite(h) ? h : 0}px`;
+            });
+            document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+                const w = parseFloat(el.dataset.width || '0');
+                el.style.width = `${Number.isFinite(w) ? w : 0}%`;
+            });
+        }
+
+        function alternarNormativa() {
+            const panel = document.getElementById('panelNormativa');
+            const chevron = document.getElementById('chevronNormativa');
+            const btn = document.querySelector('.settings-row-btn');
+            if (!panel) return;
+            const abierto = panel.classList.toggle('open');
+            if (chevron) chevron.classList.toggle('open', abierto);
+            if (btn) btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+        }
+
+        function aplicarModoOscuro(activo) {
+            document.body.classList.toggle('dark-mode', Boolean(activo));
+            const chk = document.getElementById('toggleModoOscuro');
+            if (chk) chk.checked = Boolean(activo);
+        }
+
+        function alternarModoOscuro(activo) {
+            localStorage.setItem(CLAVE_MODO_OSCURO, activo ? '1' : '0');
+            aplicarModoOscuro(activo);
+        }
+
+        function comprobarNuevasDenuncias() {
+            const aviso = document.getElementById('avisoNuevosReportes');
+            const notifActivas = localStorage.getItem(CLAVE_NOTIF_REPORTES) !== '0';
+            if (!aviso) return;
+
+            const ultimoVistoRaw = localStorage.getItem(CLAVE_ULTIMO_ID_VISTO);
+            if (ultimoVistoRaw === null) {
+                localStorage.setItem(CLAVE_ULTIMO_ID_VISTO, String(MAX_DENUNCIA_ID_ACTUAL));
+                aviso.style.display = 'none';
+                return;
+            }
+
+            const ultimoVisto = parseInt(ultimoVistoRaw, 10) || 0;
+            if (notifActivas && MAX_DENUNCIA_ID_ACTUAL > ultimoVisto) {
+                const nuevas = MAX_DENUNCIA_ID_ACTUAL - ultimoVisto;
+                aviso.textContent = nuevas === 1
+                    ? 'Hay 1 denuncia nueva registrada desde tu última revisión.'
+                    : `Hay ${nuevas} denuncias nuevas registradas desde tu última revisión.`;
+                aviso.style.display = 'block';
+            } else {
+                aviso.style.display = 'none';
+            }
+        }
+
+        function alternarNotificacionesReportes(activo) {
+            localStorage.setItem(CLAVE_NOTIF_REPORTES, activo ? '1' : '0');
+            if (activo) {
+                comprobarNuevasDenuncias();
+            } else {
+                const aviso = document.getElementById('avisoNuevosReportes');
+                if (aviso) aviso.style.display = 'none';
+            }
+        }
+
         function filtrarTabla() {
             const texto = document.getElementById('buscadorDenuncias').value.trim().toLowerCase();
             const filas = document.querySelectorAll('#tablaDenuncias .fila-denuncia');
@@ -703,24 +1881,141 @@
             });
         }
 
+        function seleccionarRolFiltro(rol, btn) {
+            rolFiltroActual = rol;
+            document.querySelectorAll('#filtroRoles .role-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderizarUsuarios(1);
+        }
+
+        function renderizarUsuarios(pagina = 1) {
+            const filas = Array.from(document.querySelectorAll('#cuerpoTablaUsuarios .fila-usuario'));
+            if (!filas.length) return;
+
+            const texto = (document.getElementById('buscadorUsuarios')?.value || '').trim().toLowerCase();
+            const filtradas = filas.filter(fila => {
+                const coincideTexto = !texto || (fila.getAttribute('data-buscar') || '').includes(texto);
+                const rolFila = fila.getAttribute('data-rol') || '';
+                const coincideRol = rolFiltroActual === 'todos' || rolFila === rolFiltroActual;
+                return coincideTexto && coincideRol;
+            });
+
+            const total = filtradas.length;
+            const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA_USUARIOS));
+            const pagActual = Math.min(Math.max(1, pagina), totalPaginas);
+            const inicio = (pagActual - 1) * POR_PAGINA_USUARIOS;
+            const fin = inicio + POR_PAGINA_USUARIOS;
+
+            filas.forEach(f => f.style.display = 'none');
+            filtradas.slice(inicio, fin).forEach(f => f.style.display = '');
+
+            const textoPag = document.getElementById('textoPaginacionUsuarios');
+            if (textoPag) {
+                const desde = total === 0 ? 0 : inicio + 1;
+                const hasta = Math.min(fin, total);
+                textoPag.textContent = `Mostrando ${desde}-${hasta} de ${total} usuarios`;
+            }
+
+            const controles = document.getElementById('controlesPaginacionUsuarios');
+            if (controles) {
+                controles.innerHTML = '';
+                for (let p = 1; p <= totalPaginas; p++) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'page-btn-num' + (p === pagActual ? ' active' : '');
+                    b.textContent = p;
+                    b.onclick = () => renderizarUsuarios(p);
+                    controles.appendChild(b);
+                }
+            }
+        }
+
+        function abrirModalUsuario(id, nombre, email, rol) {
+            document.getElementById('formEditarUsuario').action = `/admin/usuarios/${id}/actualizar`;
+            document.getElementById('editUserNombre').value = nombre;
+            document.getElementById('editUserEmail').value = email;
+            document.getElementById('editUserRol').value = rol;
+            document.getElementById('editUserPassword').value = '';
+            document.getElementById('modalEditarUsuario').classList.add('open');
+        }
+
+        function abrirModalDesdeBoton(btn) {
+            abrirModalUsuario(
+                Number(btn.dataset.id),
+                btn.dataset.nombre || '',
+                btn.dataset.email || '',
+                btn.dataset.rol || 'usuario'
+            );
+        }
+
+        function cerrarModalUsuario() {
+            document.getElementById('modalEditarUsuario').classList.remove('open');
+        }
+
         function cambiarPestana(tab, btnElemento) {
             document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
             btnElemento.classList.add('active');
 
             const seccionDenuncias = document.getElementById('seccion-denuncias');
+            const bloqueMetricas = document.getElementById('bloque-metricas');
+            const tituloPrincipal = document.getElementById('tituloPrincipal');
+            const subtituloPrincipal = document.getElementById('subtituloPrincipal');
+            const badgeUsuarios = document.getElementById('contadorUsuariosBadge');
             const secundarias = document.querySelectorAll('.seccion-secundaria');
+
             secundarias.forEach(sec => sec.classList.remove('visible'));
+            if (badgeUsuarios) badgeUsuarios.style.display = 'none';
 
             if (tab === 'denuncias') {
                 seccionDenuncias.style.display = 'block';
+                bloqueMetricas.style.display = 'grid';
+                tituloPrincipal.textContent = 'Gestión de Denuncias';
+                subtituloPrincipal.textContent = '{{ total_denuncias }} denuncias registradas en la plataforma de atención ciudadana';
+                localStorage.setItem(CLAVE_ULTIMO_ID_VISTO, String(MAX_DENUNCIA_ID_ACTUAL));
+                const aviso = document.getElementById('avisoNuevosReportes');
+                if (aviso) aviso.style.display = 'none';
+            } else if (tab === 'estadisticas') {
+                seccionDenuncias.style.display = 'none';
+                bloqueMetricas.style.display = 'grid';
+                tituloPrincipal.textContent = 'Gestión de Estadísticas';
+                subtituloPrincipal.textContent = 'Consulta las estadísticas de las denuncias realizadas.';
+                document.getElementById('seccion-estadisticas').classList.add('visible');
             } else {
                 seccionDenuncias.style.display = 'none';
+                bloqueMetricas.style.display = 'none';
+                if (tab === 'usuarios') {
+                    tituloPrincipal.textContent = 'Administración de usuarios';
+                    subtituloPrincipal.textContent = 'Consulta los usuarios registrados y administra sus permisos de acceso.';
+                    if (badgeUsuarios) badgeUsuarios.style.display = 'inline-block';
+                    renderizarUsuarios(1);
+                } else if (tab === 'configuracion') {
+                    tituloPrincipal.textContent = 'Configuración';
+                    subtituloPrincipal.textContent = 'Ajustes generales del panel de administración';
+                }
                 const objetivo = document.getElementById('seccion-' + tab);
                 if (objetivo) {
                     objetivo.classList.add('visible');
                 }
             }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            aplicarDimensionesGraficas();
+            aplicarModoOscuro(localStorage.getItem(CLAVE_MODO_OSCURO) === '1');
+            const chkNotif = document.getElementById('toggleNotificacionesReportes');
+            if (chkNotif) {
+                chkNotif.checked = localStorage.getItem(CLAVE_NOTIF_REPORTES) !== '0';
+            }
+            comprobarNuevasDenuncias();
+            renderizarUsuarios(1);
+
+            const params = new URLSearchParams(window.location.search);
+            const tabParam = params.get('tab');
+            if (tabParam) {
+                const btnTab = document.querySelector(`.nav-item[data-tab="${tabParam}"]`);
+                if (btnTab) cambiarPestana(tabParam, btnTab);
+            }
+        });
     </script>
 
 </body>

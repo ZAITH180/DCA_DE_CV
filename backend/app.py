@@ -1,5 +1,6 @@
 import os
 import secrets
+from collections import Counter
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
@@ -92,7 +93,7 @@ class Usuario(db.Model):
     username = db.Column(db.String(80), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
-    rol = db.Column(db.String(20), nullable=False, default='usuario')
+    rol = db.Column(db.String(80), nullable=False, default='usuario')
 
 
 class Denuncia(db.Model):
@@ -106,19 +107,88 @@ class Denuncia(db.Model):
     latitud = db.Column(db.String(50), nullable=True)
     longitud = db.Column(db.String(50), nullable=True)
     estado = db.Column(db.String(50), default='Reciente')
+    departamento = db.Column(db.String(100), nullable=True)
+    comentario_admin = db.Column(db.Text, nullable=True)
+    motivo_rechazo = db.Column(db.String(120), nullable=True)
+    comentario_rechazo = db.Column(db.Text, nullable=True)
     fecha = db.Column(db.TIMESTAMP, server_default=db.func.current_timestamp())
 
 
-def asegurar_columna_rol_y_admin():
+class SeguimientoDenuncia(db.Model):
+    __tablename__ = 'seguimiento_denuncias'
+    id = db.Column(db.Integer, primary_key=True)
+    denuncia_id = db.Column(db.Integer, db.ForeignKey('denuncias.id'), nullable=False)
+    admin_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=True)
+    accion = db.Column(db.String(50), nullable=False)
+    departamento = db.Column(db.String(100), nullable=True)
+    motivo = db.Column(db.String(120), nullable=True)
+    comentario = db.Column(db.Text, nullable=True)
+    estado_resultante = db.Column(db.String(50), nullable=True)
+    fecha = db.Column(db.TIMESTAMP, server_default=db.func.current_timestamp())
+
+
+AREAS_MUNICIPALES = (
+    "Delegación Contravencional Municipal",
+    "Unidad de Medio Ambiente",
+    "Cuerpo de Agentes Municipales (CAM)",
+    "Unidad de Desarrollo Urbano y Catastro",
+    "Gerencia de Servicios Municipales / Mantenimiento",
+)
+
+ROLES_VALIDOS = (
+    "usuario",
+    "admin",
+    "Delegación Contravencional Municipal",
+    "Unidad de Medio Ambiente",
+    "Cuerpo de Agentes Municipales (CAM)",
+    "Unidad de Desarrollo Urbano y Catastro",
+    "Gerencia de Servicios Municipales / Mantenimiento",
+)
+
+ROLES_INSTITUCIONALES_PENDIENTES = AREAS_MUNICIPALES
+
+
+def es_admin_sistema():
+    if session.get("admin_rol"):
+        return (session.get("admin_rol") or "").strip().lower() == "admin"
+    admin_id = session.get("admin_id")
+    if not admin_id:
+        return False
+    admin_obj = db.session.get(Usuario, admin_id)
+    if not admin_obj:
+        return False
+    session["admin_rol"] = admin_obj.rol
+    return (admin_obj.rol or "").strip().lower() == "admin"
+
+
+def asegurar_estructura_bd():
     db.create_all()
 
     try:
         resultado = db.session.execute(text("SHOW COLUMNS FROM usuarios LIKE 'rol'")).fetchone()
         if not resultado:
-            db.session.execute(text("ALTER TABLE usuarios ADD COLUMN rol VARCHAR(20) NOT NULL DEFAULT 'usuario'"))
+            db.session.execute(text("ALTER TABLE usuarios ADD COLUMN rol VARCHAR(80) NOT NULL DEFAULT 'usuario'"))
+            db.session.commit()
+        else:
+            db.session.execute(text("ALTER TABLE usuarios MODIFY COLUMN rol VARCHAR(80) NOT NULL DEFAULT 'usuario'"))
             db.session.commit()
     except Exception:
         db.session.rollback()
+
+    columnas_denuncias = {
+        "departamento": "ALTER TABLE denuncias ADD COLUMN departamento VARCHAR(100) NULL",
+        "comentario_admin": "ALTER TABLE denuncias ADD COLUMN comentario_admin TEXT NULL",
+        "motivo_rechazo": "ALTER TABLE denuncias ADD COLUMN motivo_rechazo VARCHAR(120) NULL",
+        "comentario_rechazo": "ALTER TABLE denuncias ADD COLUMN comentario_rechazo TEXT NULL",
+    }
+    for columna, sql_alter in columnas_denuncias.items():
+        try:
+            existe = db.session.execute(text(f"SHOW COLUMNS FROM denuncias LIKE '{columna}'")).fetchone()
+            if not existe:
+                db.session.execute(text(sql_alter))
+                db.session.commit()
+        except Exception:
+            db.session.rollback()
 
     admin_email = "admin@dcadesv.com"
     admin_existente = Usuario.query.filter_by(email=admin_email).first()
@@ -137,7 +207,7 @@ def asegurar_columna_rol_y_admin():
 
 
 with app.app_context():
-    asegurar_columna_rol_y_admin()
+    asegurar_estructura_bd()
 
 
 def generar_token_unico():
@@ -366,10 +436,14 @@ def login():
         password = request.form.get('password', '')
         usuario = Usuario.query.filter_by(email=email).first()
         if usuario and check_password_hash(usuario.password, password):
+            if usuario.rol in ROLES_INSTITUCIONALES_PENDIENTES:
+                flash("Tu rol institucional está registrado, pero su módulo aún no está habilitado.", "error")
+                return redirect(url_for('login'))
             session.clear()
             if usuario.rol == 'admin':
                 session['admin_id'] = usuario.id
                 session['admin_nombre'] = usuario.username
+                session['admin_rol'] = usuario.rol
                 return redirect(url_for('admin_dashboard'))
             session['usuario_id'] = usuario.id
             session['usuario_nombre'] = usuario.username
@@ -573,7 +647,16 @@ def ver_denuncia(id):
     denuncia = Denuncia.query.get_or_404(id)
 
     if 'admin_id' in session:
-        return render_template(vista_usuario('detalle_denuncia.html'), d=denuncia)
+        historial = SeguimientoDenuncia.query.filter_by(denuncia_id=denuncia.id).order_by(
+            SeguimientoDenuncia.fecha.desc()
+        ).all()
+        return render_template(
+            'admin/ver_denuncia.html',
+            denuncia=denuncia,
+            d=denuncia,
+            historial=historial,
+            areas_municipales=AREAS_MUNICIPALES
+        )
 
     if 'usuario_id' in session:
         if denuncia.usuario_id != session['usuario_id']:
@@ -604,12 +687,17 @@ def admin_login():
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
 
-        admin = Usuario.query.filter_by(email=email, rol='admin').first()
-        if admin and check_password_hash(admin.password, password):
-            session.clear()
-            session['admin_id'] = admin.id
-            session['admin_nombre'] = admin.username
-            return redirect(url_for('admin_dashboard'))
+        usuario = Usuario.query.filter_by(email=email).first()
+        if usuario and check_password_hash(usuario.password, password):
+            if usuario.rol == 'admin':
+                session.clear()
+                session['admin_id'] = usuario.id
+                session['admin_nombre'] = usuario.username
+                session['admin_rol'] = usuario.rol
+                return redirect(url_for('admin_dashboard'))
+            if usuario.rol in ROLES_INSTITUCIONALES_PENDIENTES:
+                flash("Tu rol institucional está registrado, pero su módulo aún no está habilitado.", "error")
+                return redirect(url_for('admin_login'))
 
         flash("Credenciales de administrador incorrectas.", "error")
         return redirect(url_for('admin_login'))
@@ -628,10 +716,61 @@ def admin_dashboard():
         query = query.filter_by(estado=estado_filtro)
 
     denuncias = query.all()
-    total_denuncias = Denuncia.query.count()
-    recientes = Denuncia.query.filter_by(estado='Reciente').count()
-    en_proceso = Denuncia.query.filter_by(estado='En Proceso').count()
-    cerradas = Denuncia.query.filter_by(estado='Cerrada').count()
+    todas = Denuncia.query.order_by(Denuncia.fecha.asc()).all()
+
+    total_denuncias = len(todas)
+    recientes = sum(1 for d in todas if d.estado == 'Reciente')
+    en_proceso = sum(1 for d in todas if d.estado == 'En Proceso')
+    cerradas = sum(1 for d in todas if d.estado == 'Cerrada')
+    max_denuncia_id = max((d.id for d in todas), default=0)
+
+    meses_es = {
+        1: 'ene', 2: 'feb', 3: 'mar', 4: 'abr', 5: 'may', 6: 'jun',
+        7: 'jul', 8: 'ago', 9: 'sep', 10: 'oct', 11: 'nov', 12: 'dic'
+    }
+
+    if todas:
+        conteo_fechas = Counter()
+        for d in todas:
+            if d.fecha:
+                etiqueta = f"{d.fecha.day:02d} {meses_es.get(d.fecha.month, '')}"
+                conteo_fechas[etiqueta] += 1
+        ultimas_fechas = list(conteo_fechas.items())[-7:]
+        datos_fecha = [{"label": k, "count": v} for k, v in ultimas_fechas]
+        max_fecha = max((item["count"] for item in datos_fecha), default=1)
+
+        conteo_cat = Counter(d.categoria or "General" for d in todas)
+        datos_tipo = [
+            {
+                "categoria": cat,
+                "count": cant,
+                "pct": round((cant / total_denuncias) * 100, 1)
+            }
+            for cat, cant in conteo_cat.most_common()
+        ]
+        es_ejemplo = False
+        subtitulo_estadisticas = f"Datos en tiempo real · {total_denuncias} denuncias registradas"
+    else:
+        datos_fecha = [
+            {"label": "01 nov", "count": 0},
+            {"label": "02 nov", "count": 1},
+            {"label": "03 nov", "count": 0},
+            {"label": "04 nov", "count": 1},
+            {"label": "05 nov", "count": 0},
+            {"label": "06 nov", "count": 0},
+            {"label": "07 nov", "count": 1},
+        ]
+        max_fecha = 1
+        datos_tipo = [
+            {"categoria": "Alumbrado público", "count": 1, "pct": 33.3},
+            {"categoria": "Mantenimiento vial", "count": 1, "pct": 33.3},
+            {"categoria": "Vandalismo", "count": 1, "pct": 33.3},
+        ]
+        es_ejemplo = True
+        subtitulo_estadisticas = "Datos de ejemplo - Del 01 al 07 de noviembre de 2026"
+
+    puede_gestionar_usuarios = es_admin_sistema()
+    usuarios = Usuario.query.order_by(Usuario.id.asc()).all() if puede_gestionar_usuarios else []
 
     return render_template(
         'admin/dashboard.html',
@@ -641,7 +780,162 @@ def admin_dashboard():
         total_denuncias=total_denuncias,
         recientes=recientes,
         en_proceso=en_proceso,
-        cerradas=cerradas
+        cerradas=cerradas,
+        max_denuncia_id=max_denuncia_id,
+        datos_fecha=datos_fecha,
+        max_fecha=max_fecha,
+        datos_tipo=datos_tipo,
+        es_ejemplo=es_ejemplo,
+        subtitulo_estadisticas=subtitulo_estadisticas,
+        puede_gestionar_usuarios=puede_gestionar_usuarios,
+        usuarios=usuarios,
+        areas_municipales=AREAS_MUNICIPALES
+    )
+
+
+@app.route('/admin/usuarios/crear', methods=['POST'])
+def admin_crear_usuario():
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    if not es_admin_sistema():
+        flash("Solo el administrador de sistema puede crear usuarios.", "error")
+        return redirect(url_for('admin_dashboard'))
+
+    username = request.form.get('username', '').strip()
+    email = request.form.get('email', '').strip().lower()
+    password = request.form.get('password', '')
+    rol = request.form.get('rol', 'usuario').strip()
+
+    if rol not in ROLES_VALIDOS:
+        rol = 'usuario'
+
+    if not username or not email or not password:
+        flash("Completa nombre, correo y contraseña para crear el usuario.", "error")
+        return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+    if len(password) < 4:
+        flash("La contraseña debe tener al menos 4 caracteres.", "error")
+        return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+    if Usuario.query.filter_by(email=email).first():
+        flash("Ya existe un usuario registrado con ese correo electrónico.", "error")
+        return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+    nuevo_usuario = Usuario(
+        username=username,
+        email=email,
+        password=generate_password_hash(password, method='pbkdf2:sha256'),
+        rol=rol
+    )
+    try:
+        db.session.add(nuevo_usuario)
+        db.session.commit()
+        flash(f"Usuario '{username}' creado con rol '{rol}'.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al crear usuario: {str(e)}", "error")
+
+    return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+
+@app.route('/admin/usuarios/<int:id>/actualizar', methods=['POST'])
+def admin_actualizar_usuario(id):
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    if not es_admin_sistema():
+        flash("Solo el administrador de sistema puede editar usuarios.", "error")
+        return redirect(url_for('admin_dashboard'))
+
+    usuario = Usuario.query.get_or_404(id)
+    username = request.form.get('username', '').strip()
+    email = request.form.get('email', '').strip().lower()
+    rol = request.form.get('rol', usuario.rol).strip()
+    nueva_password = request.form.get('password', '').strip()
+
+    if not username or not email:
+        flash("El nombre y el correo no pueden quedar vacíos.", "error")
+        return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+    duplicado = Usuario.query.filter(Usuario.email == email, Usuario.id != usuario.id).first()
+    if duplicado:
+        flash("Ese correo electrónico ya está en uso por otra cuenta.", "error")
+        return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+    if rol not in ROLES_VALIDOS:
+        rol = usuario.rol
+
+    if nueva_password:
+        if len(nueva_password) < 4:
+            flash("La nueva contraseña debe tener al menos 4 caracteres.", "error")
+            return redirect(url_for('admin_dashboard', tab='usuarios'))
+        usuario.password = generate_password_hash(nueva_password, method='pbkdf2:sha256')
+
+    usuario.username = username
+    usuario.email = email
+    usuario.rol = rol
+
+    try:
+        db.session.commit()
+        if session.get('admin_id') == usuario.id:
+            session['admin_nombre'] = usuario.username
+            session['admin_rol'] = usuario.rol
+        flash(f"Datos de '{usuario.username}' actualizados correctamente.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al actualizar usuario: {str(e)}", "error")
+
+    return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+
+@app.route('/admin/usuarios/<int:id>/rol', methods=['POST'])
+def admin_cambiar_rol_usuario(id):
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    if not es_admin_sistema():
+        flash("Solo el administrador de sistema puede cambiar roles.", "error")
+        return redirect(url_for('admin_dashboard'))
+
+    usuario = Usuario.query.get_or_404(id)
+    rol = request.form.get('rol', 'usuario').strip()
+    if rol in ROLES_VALIDOS:
+        usuario.rol = rol
+        db.session.commit()
+        flash(f"Rol de '{usuario.username}' actualizado a '{rol}'.", "success")
+    return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+
+@app.route('/admin/perfil')
+def admin_perfil():
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    admin = db.session.get(Usuario, session['admin_id'])
+    nombre = admin.username if admin else session.get('admin_nombre', 'Administrador')
+    return render_template('admin/perfil.html', admin_nombre=nombre)
+
+
+@app.route('/admin/ver-perfil')
+def admin_ver_perfil():
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    admin = db.session.get(Usuario, session['admin_id'])
+    return render_template('admin/perfil.html', admin_nombre=admin.username if admin else 'Administrador')
+
+
+@app.route('/admin/configuracion')
+def admin_configuracion():
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    return render_template('admin/configuracion.html')
+
+
+@app.route('/admin/terminos')
+def admin_terminos():
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    return render_template(
+        vista_usuario('terminos.html'),
+        es_admin=True,
+        volver_url=url_for('admin_dashboard', tab='configuracion')
     )
 
 
@@ -657,15 +951,101 @@ def admin_cambiar_estado(id):
 
     denuncia = Denuncia.query.get_or_404(id)
     denuncia.estado = nuevo_estado
-    db.session.commit()
-    flash(f"Denuncia #{denuncia.id} actualizada a '{nuevo_estado}'.", "success")
+
+    registro = SeguimientoDenuncia(
+        denuncia_id=denuncia.id,
+        admin_id=session.get('admin_id'),
+        accion='cambio_estado',
+        estado_resultante=nuevo_estado
+    )
+
+    try:
+        db.session.add(registro)
+        db.session.commit()
+        flash(f"Denuncia #{denuncia.id:03d} actualizada a '{nuevo_estado}'.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al actualizar la denuncia: {str(e)}", "error")
     return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/denuncia/<int:id>/enviar-departamento', methods=['POST'])
+def admin_enviar_departamento(id):
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+
+    denuncia = Denuncia.query.get_or_404(id)
+    departamento = request.form.get('departamento', '').strip()
+    detalles = request.form.get('detalles_departamento', '').strip()
+
+    if not departamento or departamento not in AREAS_MUNICIPALES:
+        flash("Selecciona un área municipal válida.", "error")
+        return redirect(url_for('ver_denuncia', id=denuncia.id))
+
+    denuncia.departamento = departamento
+    denuncia.comentario_admin = detalles or None
+    denuncia.estado = 'En Proceso'
+
+    registro = SeguimientoDenuncia(
+        denuncia_id=denuncia.id,
+        admin_id=session.get('admin_id'),
+        accion='envio_departamento',
+        departamento=departamento,
+        comentario=detalles or None,
+        estado_resultante='En Proceso'
+    )
+
+    try:
+        db.session.add(registro)
+        db.session.commit()
+        return render_template('admin/exito_departamento.html', departamento=departamento, denuncia=denuncia)
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al enviar a departamento: {str(e)}", "error")
+        return redirect(url_for('ver_denuncia', id=denuncia.id))
+
+
+@app.route('/admin/denuncia/<int:id>/rechazar', methods=['POST'])
+def admin_rechazar_denuncia(id):
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+
+    denuncia = Denuncia.query.get_or_404(id)
+    motivo = request.form.get('motivo_rechazo', '').strip()
+    detalles = request.form.get('detalles_rechazo', '').strip()
+
+    if not motivo:
+        flash("Selecciona un motivo de rechazo.", "error")
+        return redirect(url_for('ver_denuncia', id=denuncia.id))
+
+    denuncia.motivo_rechazo = motivo
+    denuncia.comentario_rechazo = detalles or None
+    denuncia.estado = 'Cerrada'
+
+    registro = SeguimientoDenuncia(
+        denuncia_id=denuncia.id,
+        admin_id=session.get('admin_id'),
+        accion='rechazo',
+        motivo=motivo,
+        comentario=detalles or None,
+        estado_resultante='Cerrada'
+    )
+
+    try:
+        db.session.add(registro)
+        db.session.commit()
+        return render_template('admin/rechazo_enviado.html', motivo=motivo, denuncia=denuncia)
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al rechazar la denuncia: {str(e)}", "error")
+        return redirect(url_for('ver_denuncia', id=denuncia.id))
 
 
 @app.route('/admin/logout')
 def admin_logout():
     session.pop('admin_id', None)
     session.pop('admin_nombre', None)
+    session.pop('admin_rol', None)
     return redirect(url_for('admin_main'))
 
 

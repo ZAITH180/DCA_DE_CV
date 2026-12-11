@@ -61,8 +61,18 @@
                 </div>
 
                 <div>
-                    <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Categoría del Reporte</label>
-                    <select name="categoria" required style="width: 100%; border: 1px solid #ccc; border-radius: 8px; padding: 12px 15px; margin-bottom: 25px; color: #333; font-size: 14px; background: white; font-family: 'Montserrat', sans-serif;">
+                    <label for="area_municipal" style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Área Municipal</label>
+                    <select name="area_municipal" id="area_municipal" required style="width: 100%; border: 1px solid #ccc; border-radius: 8px; padding: 12px 15px; margin-bottom: 20px; color: #333; font-size: 14px; background: white; font-family: 'Montserrat', sans-serif;">
+                        <option value="" disabled selected>Seleccione el área municipal</option>
+                        <option value="Delegación Contravencional Municipal">Delegación Contravencional Municipal</option>
+                        <option value="Unidad de Medio Ambiente">Unidad de Medio Ambiente</option>
+                        <option value="Cuerpo de Agentes Municipales (CAM)">Cuerpo de Agentes Municipales (CAM)</option>
+                        <option value="Unidad de Desarrollo Urbano y Catastro">Unidad de Desarrollo Urbano y Catastro</option>
+                        <option value="Gerencia de Servicios Municipales / Mantenimiento">Gerencia de Servicios Municipales / Mantenimiento</option>
+                    </select>
+
+                    <label for="categoria" style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Categoría del Reporte</label>
+                    <select name="categoria" id="categoria" required style="width: 100%; border: 1px solid #ccc; border-radius: 8px; padding: 12px 15px; margin-bottom: 20px; color: #333; font-size: 14px; background: white; font-family: 'Montserrat', sans-serif;">
                         <option value="" disabled selected>Seleccione su tipo de denuncia</option>
                         <option value="Robo">Robo</option>
                         <option value="Acoso">Acoso</option>
@@ -71,8 +81,8 @@
                         <option value="Otro">Otro</option>
                     </select>
 
-                    <label style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Detalles del Suceso</label>
-                    <textarea name="descripcion" required placeholder="Describa su denuncia:" style="width: 100%; height: 130px; border: 1px solid #ccc; border-radius: 8px; padding: 12px; font-family: 'Montserrat', sans-serif; resize: none; margin-bottom: 25px; font-size: 14px;"></textarea>
+                    <label for="descripcion" style="display: block; font-weight: 600; font-size: 14px; margin-bottom: 10px; color: #333;">Detalles del Suceso</label>
+                    <textarea name="descripcion" id="descripcion" required placeholder="Describa su denuncia:" style="width: 100%; height: 120px; border: 1px solid #ccc; border-radius: 8px; padding: 12px; font-family: 'Montserrat', sans-serif; resize: none; margin-bottom: 20px; font-size: 14px;"></textarea>
 
                     <button type="submit" class="btn btn-dark" style="width: 100%; display: block; text-align: center; border: none; cursor: pointer; padding: 12px; border-radius: 8px; font-weight: 600;">Publicar</button>
                 </div>

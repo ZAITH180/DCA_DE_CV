@@ -6,82 +6,167 @@
     <title>D.C.A DE S.V - Términos y Condiciones</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    
-    <!-- Script global del Modo Oscuro -->
-    <script>
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.classList.add('dark-mode-html');
-            document.addEventListener('DOMContentLoaded', () => {
-                document.body.classList.add('dark-mode');
-            });
-        }
-    </script>
+
     <style>
-        html.dark-mode-html { background-color: #121212 !important; }
-        
-        /* Estilos específicos para el documento legal */
+        body {
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f6f7f9;
+            color: #18181b;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .topbar-terminos {
+            background: #ffffff;
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .btn-volver-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #18181b;
+            background: transparent;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 1 !important;
+            filter: none !important;
+        }
+
+        .btn-volver-header:hover {
+            background: #f3f4f6;
+        }
+
+        /* Estilos nítidos para el documento legal */
+        .documento-legal,
+        .documento-legal * {
+            opacity: 1 !important;
+            filter: none !important;
+            text-shadow: none !important;
+        }
+
         .documento-legal {
             background: #ffffff;
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 50px 60px;
+            max-width: 820px;
+            margin: 36px auto 48px auto;
+            padding: 48px 56px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            border: 1px solid #eaeaea;
-            line-height: 1.6;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+            line-height: 1.65;
             font-size: 14px;
-            color: #333;
+            color: #1f2937;
         }
+
         .documento-legal h1 {
-            font-size: 22px;
+            font-size: 23px;
+            font-weight: 700;
             text-align: center;
-            margin-bottom: 5px;
-            color: #111;
+            margin: 0 0 6px 0;
+            color: #111827;
         }
+
         .documento-legal .subtitulo {
             text-align: center;
-            color: #666;
+            color: #4b5563;
             font-size: 13px;
-            margin-bottom: 30px;
+            margin: 0 0 28px 0;
         }
+
         .documento-legal h2 {
             font-size: 15px;
-            color: #111;
-            margin-top: 30px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
             font-weight: 700;
+            color: #111827;
+            margin: 28px 0 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 6px;
         }
+
         .documento-legal p {
-            margin-bottom: 15px;
+            margin: 0 0 14px 0;
             text-align: justify;
+            color: #1f2937;
         }
+
         .documento-legal ul {
-            margin-bottom: 15px;
-            padding-left: 25px;
+            margin: 0 0 16px 0;
+            padding-left: 24px;
         }
+
         .documento-legal li {
             margin-bottom: 8px;
             text-align: justify;
+            color: #1f2937;
         }
+
         .documento-legal .alerta {
-            background-color: #fff3e0;
+            background-color: #fff7ed;
             border-left: 4px solid #f98006;
-            padding: 15px;
-            margin: 25px 0;
+            color: #1f2937;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin: 22px 0;
             font-weight: 500;
             font-size: 13px;
+        }
+
+        .pie-aceptar {
+            text-align: center;
+            margin-top: 44px;
+            padding-top: 22px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-aceptar-volver {
+            background: #18181b;
+            color: #ffffff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+
+        .btn-aceptar-volver:hover {
+            background: #f98006;
+        }
+
+        @media (max-width: 768px) {
+            .topbar-terminos {
+                padding: 14px 18px;
+            }
+            .documento-legal {
+                margin: 20px 14px 32px 14px;
+                padding: 28px 20px;
+            }
         }
     </style>
 </head>
 <body>
 
+    {% set fallback_url = volver_url if volver_url else (url_for('admin_dashboard', tab='configuracion') if es_admin else url_for('index')) %}
+
     <!-- Header con botón de volver -->
-    <header style="background: #ffffff; padding: 18px 40px; display: flex; align-items: center; border-bottom: 1px solid #eaeaea;">
-        <a href="{{ url_for('index') }}" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #000; font-weight: 600; font-size: 14px;">
-            <span style="font-size: 18px;">‹</span> Volver al inicio
-        </a>
+    <header class="topbar-terminos">
+        <button type="button" class="btn-volver-header" onclick="regresarDondeEstaba('{{ fallback_url }}')">
+            <span style="font-size: 18px;">‹</span>
+            <span>{{ 'Volver a configuración' if es_admin else 'Volver' }}</span>
+        </button>
     </header>
 
     <main class="documento-legal">
@@ -169,7 +254,7 @@
 
         <h2>10. Qué puede hacer la persona usuaria</h2>
         <ul>
-            <li>Comunicar claramenre y veridicamente con evidencias en los apartados establecidos hechos que haya observado, sufrido o conocido y que considere relevantes.</li>
+            <li>Comunicar claramente y verídicamente con evidencias en los apartados establecidos hechos que haya observado, sufrido o conocido y que considere relevantes.</li>
             <li>Describir los hechos con claridad, indicando qué conoce directamente y qué no puede confirmar.</li>
             <li>Adjuntar únicamente archivos pertinentes y obtenidos de forma lícita.</li>
             <li>Conservar su token y consultar el estado del reporte cuando esa función esté disponible.</li>
@@ -208,7 +293,7 @@
 
         <h2>14. Situaciones urgentes</h2>
         <p>La Aplicación no debe utilizarse como sustituto de servicios de emergencia. Si existe peligro inmediato para la vida o integridad, violencia en curso, necesidad urgente de asistencia médica o riesgo grave, la persona debe contactar directamente a los servicios de emergencia o a las autoridades competentes. El equipo debe verificar y publicar los números oficiales correctos antes del lanzamiento.</p>
-        <p>Enviar ayuda inmediatamente o garantiza intervención, salvo que esas capacidades existan de verdad.</p>
+        <p>La Aplicación no garantiza atención o respuesta inmediata ni intervención directa de cuerpos de emergencia.</p>
 
         <h2>15. Moderación, suspensión y cierre de reportes</h2>
         <p>El operador podrá limitar temporalmente el acceso, bloquear tokens o retirar contenido cuando sea necesario para proteger el servicio, prevenir abuso, atender riesgos de seguridad o cumplir la ley. Cuando sea posible y legal, registrará el motivo de la medida y habilitará un mecanismo de revisión.</p>
@@ -229,7 +314,7 @@
         <h2>19. Consentimiento expreso</h2>
         <p>Antes de enviar un reporte, la Aplicación deberá mostrar un resumen claro que explique:</p>
         <ul>
-            <li>qué datos se almacenarán;</li>
+            <li>(i) qué datos se almacenarán;</li>
             <li>(ii) qué significa y qué límites tiene el anonimato;</li>
             <li>(iii) cómo se usará el token;</li>
             <li>(iv) quién puede revisar el reporte;</li>
@@ -238,11 +323,26 @@
             <li>(vii) las consecuencias potenciales de fabricar deliberadamente denuncias o pruebas.</li>
         </ul>
 
-        <div style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #eee;">
-            <a href="{{ url_for('index') }}" style="background: #111; color: #fff; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block;">Aceptar y Volver</a>
+        <div class="pie-aceptar">
+            <button type="button" class="btn-aceptar-volver" onclick="regresarDondeEstaba('{{ fallback_url }}')">
+                Aceptar y Volver
+            </button>
         </div>
-
     </main>
+
+    <script>
+        function regresarDondeEstaba(urlRespaldo) {
+            if (window.opener && !window.opener.closed) {
+                window.close();
+                return;
+            }
+            if (window.history.length > 1 && document.referrer && document.referrer.indexOf('/login') === -1) {
+                window.history.back();
+                return;
+            }
+            window.location.href = urlRespaldo;
+        }
+    </script>
 
 </body>
 </html>
