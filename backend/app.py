@@ -103,6 +103,8 @@ class Denuncia(db.Model):
     token = db.Column(db.String(32), unique=True, nullable=True)
     categoria = db.Column(db.String(100), nullable=False)
     descripcion = db.Column(db.Text, nullable=False)
+    area_municipal = db.Column(db.String(120), nullable=True)
+    derivada_a = db.Column(db.String(120), nullable=True)
     ruta_imagen = db.Column(db.String(255), nullable=True)
     latitud = db.Column(db.String(50), nullable=True)
     longitud = db.Column(db.String(50), nullable=True)
@@ -135,17 +137,53 @@ AREAS_MUNICIPALES = (
     "Gerencia de Servicios Municipales / Mantenimiento",
 )
 
+EMPRESAS_DERIVACION = (
+    "AES",
+    "ANDA",
+    "FGR / PNC",
+    "Otra entidad externa",
+)
+
+ROLES_EMPRESA = ("Admin AES", "Admin Anda")
+
 ROLES_VALIDOS = (
     "usuario",
     "admin",
-    "Delegación Contravencional Municipal",
-    "Unidad de Medio Ambiente",
-    "Cuerpo de Agentes Municipales (CAM)",
-    "Unidad de Desarrollo Urbano y Catastro",
-    "Gerencia de Servicios Municipales / Mantenimiento",
+    "Admin D.C.A",
+    "Admin AES",
+    "Admin Anda",
 )
 
-ROLES_INSTITUCIONALES_PENDIENTES = AREAS_MUNICIPALES
+PERFILES_EMPRESA = {
+    "Admin AES": {
+        "nombre_empresa": "AES El Salvador",
+        "etiqueta_empresa": "AES",
+        "subtitulo_empresa": "El Salvador",
+        "alias": {"aes", "aes el salvador", "admin aes"},
+    },
+    "Admin Anda": {
+        "nombre_empresa": "ANDA",
+        "etiqueta_empresa": "ANDA",
+        "subtitulo_empresa": "Administración Nacional de Acueductos y Alcantarillados",
+        "alias": {"anda", "admin anda"},
+    },
+}
+
+ROLES_INSTITUCIONALES_PENDIENTES = ()
+
+
+def obtener_perfil_empresa(rol_actual, emp_override=None):
+    if rol_actual in PERFILES_EMPRESA:
+        return PERFILES_EMPRESA[rol_actual]
+    if emp_override:
+        limpio = emp_override.strip()
+        return {
+            "nombre_empresa": limpio,
+            "etiqueta_empresa": limpio.upper(),
+            "subtitulo_empresa": "Portal de Atención Externa",
+            "alias": {limpio.lower()},
+        }
+    return None
 
 
 def es_admin_sistema():
@@ -159,6 +197,17 @@ def es_admin_sistema():
         return False
     session["admin_rol"] = admin_obj.rol
     return (admin_obj.rol or "").strip().lower() == "admin"
+
+
+def tiene_acceso_admin_o_empresa():
+    rol = (session.get("admin_rol") or "").strip()
+    return bool(session.get("admin_id")) and rol in {"admin", "Admin D.C.A", "Admin AES", "Admin Anda"}
+
+
+def destino_panel_actual():
+    if (session.get("admin_rol") or "").strip() in PERFILES_EMPRESA:
+        return url_for("empresa_dashboard")
+    return url_for("admin_dashboard")
 
 
 def asegurar_estructura_bd():
@@ -176,6 +225,8 @@ def asegurar_estructura_bd():
         db.session.rollback()
 
     columnas_denuncias = {
+        "area_municipal": "ALTER TABLE denuncias ADD COLUMN area_municipal VARCHAR(120) NULL",
+        "derivada_a": "ALTER TABLE denuncias ADD COLUMN derivada_a VARCHAR(120) NULL",
         "departamento": "ALTER TABLE denuncias ADD COLUMN departamento VARCHAR(100) NULL",
         "comentario_admin": "ALTER TABLE denuncias ADD COLUMN comentario_admin TEXT NULL",
         "motivo_rechazo": "ALTER TABLE denuncias ADD COLUMN motivo_rechazo VARCHAR(120) NULL",
@@ -215,6 +266,57 @@ def generar_token_unico():
         codigo = secrets.token_hex(4).upper()
         if not Denuncia.query.filter_by(token=codigo).first():
             return codigo
+
+
+def calcular_estadisticas_denuncias(lista_denuncias):
+    total = len(lista_denuncias)
+    meses_es = {
+        1: 'ene', 2: 'feb', 3: 'mar', 4: 'abr', 5: 'may', 6: 'jun',
+        7: 'jul', 8: 'ago', 9: 'sep', 10: 'oct', 11: 'nov', 12: 'dic'
+    }
+
+    if lista_denuncias:
+        ordenadas_fecha = sorted(lista_denuncias, key=lambda item: item.fecha or item.id)
+        conteo_fechas = Counter()
+        for d in ordenadas_fecha:
+            if d.fecha:
+                etiqueta = f"{d.fecha.day:02d} {meses_es.get(d.fecha.month, '')}"
+                conteo_fechas[etiqueta] += 1
+        ultimas_fechas = list(conteo_fechas.items())[-7:]
+        datos_fecha = [{"label": k, "count": v} for k, v in ultimas_fechas]
+        max_fecha = max((item["count"] for item in datos_fecha), default=1)
+
+        conteo_cat = Counter(d.categoria or "General" for d in lista_denuncias)
+        datos_tipo = [
+            {
+                "categoria": cat,
+                "count": cant,
+                "pct": round((cant / total) * 100, 1)
+            }
+            for cat, cant in conteo_cat.most_common()
+        ]
+        es_ejemplo = False
+        subtitulo_estadisticas = f"Datos en tiempo real · {total} denuncias registradas"
+    else:
+        datos_fecha = [
+            {"label": "01 nov", "count": 0},
+            {"label": "02 nov", "count": 1},
+            {"label": "03 nov", "count": 0},
+            {"label": "04 nov", "count": 1},
+            {"label": "05 nov", "count": 0},
+            {"label": "06 nov", "count": 0},
+            {"label": "07 nov", "count": 1},
+        ]
+        max_fecha = 1
+        datos_tipo = [
+            {"categoria": "Alumbrado público", "count": 1, "pct": 33.3},
+            {"categoria": "Mantenimiento vial", "count": 1, "pct": 33.3},
+            {"categoria": "Vandalismo", "count": 1, "pct": 33.3},
+        ]
+        es_ejemplo = True
+        subtitulo_estadisticas = "Datos de ejemplo - Del 01 al 07 de noviembre de 2026"
+
+    return datos_fecha, max_fecha, datos_tipo, es_ejemplo, subtitulo_estadisticas
 
 
 # --- FUNCIÓN DE ENVÍO DE CORREO ---
@@ -321,7 +423,7 @@ def muro():
 def denuncia():
     if 'usuario_id' not in session and not session.get('anonimo'):
         return redirect(url_for('index'))
-    return render_template(vista_usuario('denuncia.html'))
+    return render_template(vista_usuario('denuncia.html'), areas_municipales=AREAS_MUNICIPALES)
 
 
 @app.route('/publicar_denuncia', methods=['POST'])
@@ -329,14 +431,19 @@ def publicar_denuncia():
     if 'usuario_id' not in session and not session.get('anonimo'):
         return redirect(url_for('index'))
 
-    categoria = request.form.get('categoria')
-    descripcion = request.form.get('descripcion')
-    latitud = request.form.get('latitud')
-    longitud = request.form.get('longitud')
+    area_municipal = (request.form.get('area_municipal') or '').strip()
+    categoria = (request.form.get('categoria') or '').strip()
+    descripcion = (request.form.get('descripcion') or '').strip()
+    latitud = (request.form.get('latitud') or '').strip() or None
+    longitud = (request.form.get('longitud') or '').strip() or None
     foto = request.files.get('foto')
 
     if not categoria or not descripcion:
         flash("Por favor, llene los campos de texto.", "error")
+        return redirect(url_for('denuncia'))
+
+    if area_municipal and area_municipal not in AREAS_MUNICIPALES:
+        flash("Selecciona un área municipal válida.", "error")
         return redirect(url_for('denuncia'))
 
     ruta_guardada = None
@@ -353,6 +460,8 @@ def publicar_denuncia():
         token=token_generado,
         categoria=categoria,
         descripcion=descripcion,
+        area_municipal=area_municipal or None,
+        departamento=area_municipal or None,
         ruta_imagen=ruta_guardada,
         latitud=latitud,
         longitud=longitud,
@@ -445,6 +554,11 @@ def login():
                 session['admin_nombre'] = usuario.username
                 session['admin_rol'] = usuario.rol
                 return redirect(url_for('admin_dashboard'))
+            if usuario.rol in PERFILES_EMPRESA:
+                session['admin_id'] = usuario.id
+                session['admin_nombre'] = usuario.username
+                session['admin_rol'] = usuario.rol
+                return redirect(url_for('empresa_dashboard'))
             session['usuario_id'] = usuario.id
             session['usuario_nombre'] = usuario.username
             return redirect(url_for('muro'))
@@ -646,16 +760,31 @@ def configuracion():
 def ver_denuncia(id):
     denuncia = Denuncia.query.get_or_404(id)
 
-    if 'admin_id' in session:
+    if tiene_acceso_admin_o_empresa():
         historial = SeguimientoDenuncia.query.filter_by(denuncia_id=denuncia.id).order_by(
             SeguimientoDenuncia.fecha.desc()
         ).all()
+        rol_actual = (session.get('admin_rol') or '').strip()
+        if rol_actual in PERFILES_EMPRESA:
+            perfil = obtener_perfil_empresa(rol_actual)
+            return render_template(
+                'empresa/ver_denuncia.html',
+                denuncia=denuncia,
+                d=denuncia,
+                historial=historial,
+                empresa_nombre=perfil['nombre_empresa'],
+                empresa_etiqueta=perfil['etiqueta_empresa'],
+                empresa_subtitulo=perfil['subtitulo_empresa'],
+                admin_nombre=session.get('admin_nombre', perfil['nombre_empresa']),
+                admin_rol=rol_actual
+            )
         return render_template(
             'admin/ver_denuncia.html',
             denuncia=denuncia,
             d=denuncia,
             historial=historial,
-            areas_municipales=AREAS_MUNICIPALES
+            areas_municipales=AREAS_MUNICIPALES,
+            empresas_derivacion=EMPRESAS_DERIVACION
         )
 
     if 'usuario_id' in session:
@@ -669,19 +798,19 @@ def ver_denuncia(id):
     return redirect(url_for('index'))
 
 
-# --- RUTAS DE ADMINISTRADOR (EN COMPUTADORA DE ADMINISTRACIÓN) ---
+# --- RUTAS DE ADMINISTRADOR Y PORTALES DE EMPRESA ---
 
 @app.route('/admin')
 def admin_main():
     if 'admin_id' in session:
-        return redirect(url_for('admin_dashboard'))
+        return redirect(destino_panel_actual())
     return render_template('admin/main.html')
 
 
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
     if 'admin_id' in session:
-        return redirect(url_for('admin_dashboard'))
+        return redirect(destino_panel_actual())
 
     if request.method == 'POST':
         email = request.form.get('email', '').strip().lower()
@@ -695,6 +824,12 @@ def admin_login():
                 session['admin_nombre'] = usuario.username
                 session['admin_rol'] = usuario.rol
                 return redirect(url_for('admin_dashboard'))
+            if usuario.rol in PERFILES_EMPRESA:
+                session.clear()
+                session['admin_id'] = usuario.id
+                session['admin_nombre'] = usuario.username
+                session['admin_rol'] = usuario.rol
+                return redirect(url_for('empresa_dashboard'))
             if usuario.rol in ROLES_INSTITUCIONALES_PENDIENTES:
                 flash("Tu rol institucional está registrado, pero su módulo aún no está habilitado.", "error")
                 return redirect(url_for('admin_login'))
@@ -705,10 +840,25 @@ def admin_login():
     return render_template('admin/login.html')
 
 
+@app.route('/admin/perfil')
+def admin_perfil():
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+
+    usuario = db.session.get(Usuario, session['admin_id'])
+    if not usuario:
+        session.clear()
+        return redirect(url_for('admin_login'))
+
+    return render_template('admin/perfil.html', usuario=usuario)
+
+
 @app.route('/admin/dashboard')
 def admin_dashboard():
     if 'admin_id' not in session:
         return redirect(url_for('admin_login'))
+    if (session.get('admin_rol') or '').strip() in PERFILES_EMPRESA:
+        return redirect(url_for('empresa_dashboard'))
 
     estado_filtro = request.args.get('estado', 'Todos')
     query = Denuncia.query.order_by(Denuncia.fecha.desc())
@@ -724,50 +874,7 @@ def admin_dashboard():
     cerradas = sum(1 for d in todas if d.estado == 'Cerrada')
     max_denuncia_id = max((d.id for d in todas), default=0)
 
-    meses_es = {
-        1: 'ene', 2: 'feb', 3: 'mar', 4: 'abr', 5: 'may', 6: 'jun',
-        7: 'jul', 8: 'ago', 9: 'sep', 10: 'oct', 11: 'nov', 12: 'dic'
-    }
-
-    if todas:
-        conteo_fechas = Counter()
-        for d in todas:
-            if d.fecha:
-                etiqueta = f"{d.fecha.day:02d} {meses_es.get(d.fecha.month, '')}"
-                conteo_fechas[etiqueta] += 1
-        ultimas_fechas = list(conteo_fechas.items())[-7:]
-        datos_fecha = [{"label": k, "count": v} for k, v in ultimas_fechas]
-        max_fecha = max((item["count"] for item in datos_fecha), default=1)
-
-        conteo_cat = Counter(d.categoria or "General" for d in todas)
-        datos_tipo = [
-            {
-                "categoria": cat,
-                "count": cant,
-                "pct": round((cant / total_denuncias) * 100, 1)
-            }
-            for cat, cant in conteo_cat.most_common()
-        ]
-        es_ejemplo = False
-        subtitulo_estadisticas = f"Datos en tiempo real · {total_denuncias} denuncias registradas"
-    else:
-        datos_fecha = [
-            {"label": "01 nov", "count": 0},
-            {"label": "02 nov", "count": 1},
-            {"label": "03 nov", "count": 0},
-            {"label": "04 nov", "count": 1},
-            {"label": "05 nov", "count": 0},
-            {"label": "06 nov", "count": 0},
-            {"label": "07 nov", "count": 1},
-        ]
-        max_fecha = 1
-        datos_tipo = [
-            {"categoria": "Alumbrado público", "count": 1, "pct": 33.3},
-            {"categoria": "Mantenimiento vial", "count": 1, "pct": 33.3},
-            {"categoria": "Vandalismo", "count": 1, "pct": 33.3},
-        ]
-        es_ejemplo = True
-        subtitulo_estadisticas = "Datos de ejemplo - Del 01 al 07 de noviembre de 2026"
+    datos_fecha, max_fecha, datos_tipo, es_ejemplo, subtitulo_estadisticas = calcular_estadisticas_denuncias(todas)
 
     puede_gestionar_usuarios = es_admin_sistema()
     usuarios = Usuario.query.order_by(Usuario.id.asc()).all() if puede_gestionar_usuarios else []
@@ -789,8 +896,266 @@ def admin_dashboard():
         subtitulo_estadisticas=subtitulo_estadisticas,
         puede_gestionar_usuarios=puede_gestionar_usuarios,
         usuarios=usuarios,
-        areas_municipales=AREAS_MUNICIPALES
+        areas_municipales=AREAS_MUNICIPALES,
+        empresas_derivacion=EMPRESAS_DERIVACION
     )
+
+
+@app.route('/admin/denuncias/<int:id>/estado', methods=['POST'])
+def admin_cambiar_estado(id):
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+
+    origen = (request.form.get('origen') or '').strip()
+    volver_detalle = (request.form.get('volver_detalle') or '').strip() == '1'
+    if origen == 'empresa':
+        destino = url_for('empresa_dashboard')
+    elif origen == 'admin':
+        destino = url_for('admin_dashboard')
+    else:
+        destino = destino_panel_actual()
+
+    nuevo_estado = (request.form.get('estado') or '').strip()
+    if nuevo_estado not in ('Reciente', 'En Proceso', 'Cerrada'):
+        flash("Estado no válido.", "error")
+        return redirect(url_for('ver_denuncia', id=id) if volver_detalle else destino)
+
+    comentario = (request.form.get('comentario_admin') or request.form.get('comentario') or '').strip()
+
+    denuncia = Denuncia.query.get_or_404(id)
+    denuncia.estado = nuevo_estado
+    if comentario:
+        denuncia.comentario_admin = comentario
+
+    try:
+        db.session.add(SeguimientoDenuncia(
+            denuncia_id=denuncia.id,
+            admin_id=session.get('admin_id'),
+            accion='cambio_estado',
+            departamento=denuncia.derivada_a or denuncia.departamento,
+            comentario=comentario or f"Estado actualizado a {nuevo_estado}",
+            estado_resultante=nuevo_estado
+        ))
+        db.session.commit()
+        flash(f"Estado de la denuncia #{id:03d} actualizado a '{nuevo_estado}'.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al actualizar estado: {str(e)}", "error")
+
+    return redirect(url_for('ver_denuncia', id=id) if volver_detalle else destino)
+
+
+@app.route('/admin/denuncias/<int:id>/enviar_departamento', methods=['POST'])
+def admin_enviar_departamento(id):
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+
+    denuncia = Denuncia.query.get_or_404(id)
+    destino_elegido = (
+        request.form.get('derivada_a')
+        or request.form.get('departamento')
+        or request.form.get('area_municipal')
+        or ''
+    ).strip()
+    comentario = (request.form.get('comentario_admin') or request.form.get('comentario') or '').strip()
+    nuevo_estado = (request.form.get('estado') or '').strip()
+
+    if not destino_elegido:
+        flash("Selecciona un área o entidad para enviar la denuncia.", "error")
+        return redirect(url_for('ver_denuncia', id=id))
+
+    if destino_elegido in EMPRESAS_DERIVACION or destino_elegido.lower() in {"aes", "anda", "fgr / pnc"}:
+        denuncia.derivada_a = destino_elegido
+    else:
+        denuncia.area_municipal = destino_elegido
+        denuncia.departamento = destino_elegido
+
+    if comentario:
+        denuncia.comentario_admin = comentario
+
+    if nuevo_estado in ('Reciente', 'En Proceso', 'Cerrada'):
+        denuncia.estado = nuevo_estado
+    elif denuncia.estado == 'Reciente':
+        denuncia.estado = 'En Proceso'
+
+    try:
+        db.session.add(SeguimientoDenuncia(
+            denuncia_id=denuncia.id,
+            admin_id=session.get('admin_id'),
+            accion='asignacion_envio',
+            departamento=destino_elegido,
+            comentario=comentario or f"Enviada a {destino_elegido}",
+            estado_resultante=denuncia.estado
+        ))
+        db.session.commit()
+        flash(f"Denuncia #{id:03d} enviada a {destino_elegido}.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al enviar denuncia: {str(e)}", "error")
+
+    return redirect(url_for('ver_denuncia', id=id))
+
+
+@app.route('/admin/denuncias/<int:id>/derivar', methods=['POST'])
+def admin_derivar_denuncia(id):
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+    if (session.get('admin_rol') or '').strip() in PERFILES_EMPRESA:
+        flash("Solo el administrador puede derivar denuncias a empresas externas.", "error")
+        return redirect(url_for('empresa_dashboard'))
+
+    entidad = (request.form.get('derivada_a') or request.form.get('departamento') or '').strip()
+    if not entidad:
+        flash("Selecciona una empresa o entidad externa para enviar la denuncia.", "error")
+        return redirect(url_for('admin_dashboard'))
+
+    denuncia = Denuncia.query.get_or_404(id)
+    denuncia.derivada_a = entidad
+    if denuncia.estado == 'Reciente':
+        denuncia.estado = 'En Proceso'
+
+    try:
+        db.session.add(SeguimientoDenuncia(
+            denuncia_id=denuncia.id,
+            admin_id=session.get('admin_id'),
+            accion='derivacion_empresa',
+            departamento=entidad,
+            comentario=f"Denuncia enviada a {entidad}",
+            estado_resultante=denuncia.estado
+        ))
+        db.session.commit()
+        flash(f"Denuncia #{id:03d} enviada a {entidad}.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al derivar denuncia: {str(e)}", "error")
+
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/denuncias/<int:id>/rechazar', methods=['POST'])
+def admin_rechazar_denuncia(id):
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+
+    denuncia = Denuncia.query.get_or_404(id)
+    motivo = (request.form.get('motivo_rechazo') or request.form.get('motivo') or 'No procedente').strip()
+    comentario = (request.form.get('comentario_rechazo') or request.form.get('comentario') or '').strip()
+
+    denuncia.motivo_rechazo = motivo
+    denuncia.comentario_rechazo = comentario
+    denuncia.estado = 'Cerrada'
+
+    try:
+        db.session.add(SeguimientoDenuncia(
+            denuncia_id=denuncia.id,
+            admin_id=session.get('admin_id'),
+            accion='rechazo',
+            motivo=motivo,
+            comentario=comentario or f"Rechazada: {motivo}",
+            estado_resultante='Cerrada'
+        ))
+        db.session.commit()
+        flash(f"Denuncia #{id:03d} actualizada y marcada como Cerrada.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al registrar rechazo: {str(e)}", "error")
+
+    return redirect(url_for('ver_denuncia', id=id))
+
+
+@app.route('/empresa/dashboard')
+def empresa_dashboard():
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+
+    rol_actual = (session.get('admin_rol') or '').strip()
+    emp_query = request.args.get('empresa') if rol_actual == 'admin' else None
+    perfil = obtener_perfil_empresa(rol_actual, emp_query)
+
+    if not perfil:
+        return redirect(url_for('admin_dashboard'))
+
+    estado_filtro = request.args.get('estado', 'Todos')
+    todas = Denuncia.query.order_by(Denuncia.fecha.desc()).all()
+
+    todas_empresa = [
+        d for d in todas
+        if ((getattr(d, 'derivada_a', None) or '').strip().lower() in perfil['alias'])
+        or ((getattr(d, 'departamento', None) or '').strip().lower() in perfil['alias'])
+    ]
+
+    if estado_filtro in ('Reciente', 'En Proceso', 'Cerrada'):
+        denuncias_filtradas = [d for d in todas_empresa if d.estado == estado_filtro]
+    else:
+        estado_filtro = 'Todos'
+        denuncias_filtradas = todas_empresa
+
+    total_denuncias = len(todas_empresa)
+    recientes = sum(1 for d in todas_empresa if d.estado == 'Reciente')
+    en_proceso = sum(1 for d in todas_empresa if d.estado == 'En Proceso')
+    cerradas = sum(1 for d in todas_empresa if d.estado == 'Cerrada')
+    max_denuncia_id = max((d.id for d in todas_empresa), default=0)
+
+    datos_fecha, max_fecha, datos_tipo, es_ejemplo, subtitulo_estadisticas = calcular_estadisticas_denuncias(todas_empresa)
+
+    return render_template(
+        'empresa/dashboard.html',
+        empresa_nombre=perfil['nombre_empresa'],
+        empresa_etiqueta=perfil['etiqueta_empresa'],
+        empresa_subtitulo=perfil['subtitulo_empresa'],
+        admin_nombre=session.get('admin_nombre', perfil['nombre_empresa']),
+        admin_rol=rol_actual,
+        denuncias=denuncias_filtradas,
+        estado_filtro=estado_filtro,
+        total_denuncias=total_denuncias,
+        recientes=recientes,
+        en_proceso=en_proceso,
+        cerradas=cerradas,
+        max_denuncia_id=max_denuncia_id,
+        datos_fecha=datos_fecha,
+        max_fecha=max_fecha,
+        datos_tipo=datos_tipo,
+        es_ejemplo=es_ejemplo,
+        subtitulo_estadisticas=subtitulo_estadisticas
+    )
+
+
+@app.route('/empresa/denuncias/<int:id>/seguimiento', methods=['POST'])
+def empresa_actualizar_seguimiento(id):
+    if not tiene_acceso_admin_o_empresa():
+        return redirect(url_for('admin_login'))
+
+    denuncia = Denuncia.query.get_or_404(id)
+    nuevo_estado = (request.form.get('estado') or denuncia.estado or 'En Proceso').strip()
+    comentario = (request.form.get('comentario') or '').strip()
+
+    if nuevo_estado not in ('Reciente', 'En Proceso', 'Cerrada'):
+        flash("Estado no válido.", "error")
+        return redirect(url_for('ver_denuncia', id=denuncia.id))
+
+    if not comentario:
+        flash("Escribe un comentario o nota de gestión para registrar el seguimiento.", "error")
+        return redirect(url_for('ver_denuncia', id=denuncia.id))
+
+    denuncia.estado = nuevo_estado
+    denuncia.comentario_admin = comentario
+
+    try:
+        db.session.add(SeguimientoDenuncia(
+            denuncia_id=denuncia.id,
+            admin_id=session.get('admin_id'),
+            accion='seguimiento_empresa',
+            departamento=denuncia.derivada_a or session.get('admin_rol'),
+            comentario=comentario,
+            estado_resultante=nuevo_estado
+        ))
+        db.session.commit()
+        flash("Seguimiento y estado guardados correctamente.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al guardar seguimiento: {str(e)}", "error")
+
+    return redirect(url_for('ver_denuncia', id=denuncia.id))
 
 
 @app.route('/admin/usuarios/crear', methods=['POST'])
@@ -838,6 +1203,32 @@ def admin_crear_usuario():
     return redirect(url_for('admin_dashboard', tab='usuarios'))
 
 
+@app.route('/admin/usuarios/<int:id>/rol', methods=['POST'])
+def admin_cambiar_rol_usuario(id):
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    if not es_admin_sistema():
+        flash("Solo el administrador de sistema puede cambiar roles.", "error")
+        return redirect(url_for('admin_dashboard'))
+
+    usuario = Usuario.query.get_or_404(id)
+    rol = request.form.get('rol', '').strip()
+
+    if rol not in ROLES_VALIDOS:
+        flash("Rol no válido.", "error")
+        return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+    usuario.rol = rol
+    try:
+        db.session.commit()
+        flash(f"Rol de '{usuario.username}' actualizado a '{rol}'.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error al cambiar rol: {str(e)}", "error")
+
+    return redirect(url_for('admin_dashboard', tab='usuarios'))
+
+
 @app.route('/admin/usuarios/<int:id>/actualizar', methods=['POST'])
 def admin_actualizar_usuario(id):
     if 'admin_id' not in session:
@@ -876,10 +1267,7 @@ def admin_actualizar_usuario(id):
 
     try:
         db.session.commit()
-        if session.get('admin_id') == usuario.id:
-            session['admin_nombre'] = usuario.username
-            session['admin_rol'] = usuario.rol
-        flash(f"Datos de '{usuario.username}' actualizados correctamente.", "success")
+        flash(f"Usuario '{username}' actualizado correctamente.", "success")
     except Exception as e:
         db.session.rollback()
         flash(f"Error al actualizar usuario: {str(e)}", "error")
@@ -887,166 +1275,10 @@ def admin_actualizar_usuario(id):
     return redirect(url_for('admin_dashboard', tab='usuarios'))
 
 
-@app.route('/admin/usuarios/<int:id>/rol', methods=['POST'])
-def admin_cambiar_rol_usuario(id):
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-    if not es_admin_sistema():
-        flash("Solo el administrador de sistema puede cambiar roles.", "error")
-        return redirect(url_for('admin_dashboard'))
-
-    usuario = Usuario.query.get_or_404(id)
-    rol = request.form.get('rol', 'usuario').strip()
-    if rol in ROLES_VALIDOS:
-        usuario.rol = rol
-        db.session.commit()
-        flash(f"Rol de '{usuario.username}' actualizado a '{rol}'.", "success")
-    return redirect(url_for('admin_dashboard', tab='usuarios'))
-
-
-@app.route('/admin/perfil')
-def admin_perfil():
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-    admin = db.session.get(Usuario, session['admin_id'])
-    nombre = admin.username if admin else session.get('admin_nombre', 'Administrador')
-    return render_template('admin/perfil.html', admin_nombre=nombre)
-
-
-@app.route('/admin/ver-perfil')
-def admin_ver_perfil():
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-    admin = db.session.get(Usuario, session['admin_id'])
-    return render_template('admin/perfil.html', admin_nombre=admin.username if admin else 'Administrador')
-
-
-@app.route('/admin/configuracion')
-def admin_configuracion():
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-    return render_template('admin/configuracion.html')
-
-
-@app.route('/admin/terminos')
-def admin_terminos():
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-    return render_template(
-        vista_usuario('terminos.html'),
-        es_admin=True,
-        volver_url=url_for('admin_dashboard', tab='configuracion')
-    )
-
-
-@app.route('/admin/denuncia/<int:id>/estado', methods=['POST'])
-def admin_cambiar_estado(id):
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-
-    nuevo_estado = request.form.get('estado', '').strip()
-    if nuevo_estado not in ('Reciente', 'En Proceso', 'Cerrada'):
-        flash("Estado no válido.", "error")
-        return redirect(url_for('admin_dashboard'))
-
-    denuncia = Denuncia.query.get_or_404(id)
-    denuncia.estado = nuevo_estado
-
-    registro = SeguimientoDenuncia(
-        denuncia_id=denuncia.id,
-        admin_id=session.get('admin_id'),
-        accion='cambio_estado',
-        estado_resultante=nuevo_estado
-    )
-
-    try:
-        db.session.add(registro)
-        db.session.commit()
-        flash(f"Denuncia #{denuncia.id:03d} actualizada a '{nuevo_estado}'.", "success")
-    except Exception as e:
-        db.session.rollback()
-        flash(f"Error al actualizar la denuncia: {str(e)}", "error")
-    return redirect(url_for('admin_dashboard'))
-
-
-@app.route('/admin/denuncia/<int:id>/enviar-departamento', methods=['POST'])
-def admin_enviar_departamento(id):
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-
-    denuncia = Denuncia.query.get_or_404(id)
-    departamento = request.form.get('departamento', '').strip()
-    detalles = request.form.get('detalles_departamento', '').strip()
-
-    if not departamento or departamento not in AREAS_MUNICIPALES:
-        flash("Selecciona un área municipal válida.", "error")
-        return redirect(url_for('ver_denuncia', id=denuncia.id))
-
-    denuncia.departamento = departamento
-    denuncia.comentario_admin = detalles or None
-    denuncia.estado = 'En Proceso'
-
-    registro = SeguimientoDenuncia(
-        denuncia_id=denuncia.id,
-        admin_id=session.get('admin_id'),
-        accion='envio_departamento',
-        departamento=departamento,
-        comentario=detalles or None,
-        estado_resultante='En Proceso'
-    )
-
-    try:
-        db.session.add(registro)
-        db.session.commit()
-        return render_template('admin/exito_departamento.html', departamento=departamento, denuncia=denuncia)
-    except Exception as e:
-        db.session.rollback()
-        flash(f"Error al enviar a departamento: {str(e)}", "error")
-        return redirect(url_for('ver_denuncia', id=denuncia.id))
-
-
-@app.route('/admin/denuncia/<int:id>/rechazar', methods=['POST'])
-def admin_rechazar_denuncia(id):
-    if 'admin_id' not in session:
-        return redirect(url_for('admin_login'))
-
-    denuncia = Denuncia.query.get_or_404(id)
-    motivo = request.form.get('motivo_rechazo', '').strip()
-    detalles = request.form.get('detalles_rechazo', '').strip()
-
-    if not motivo:
-        flash("Selecciona un motivo de rechazo.", "error")
-        return redirect(url_for('ver_denuncia', id=denuncia.id))
-
-    denuncia.motivo_rechazo = motivo
-    denuncia.comentario_rechazo = detalles or None
-    denuncia.estado = 'Cerrada'
-
-    registro = SeguimientoDenuncia(
-        denuncia_id=denuncia.id,
-        admin_id=session.get('admin_id'),
-        accion='rechazo',
-        motivo=motivo,
-        comentario=detalles or None,
-        estado_resultante='Cerrada'
-    )
-
-    try:
-        db.session.add(registro)
-        db.session.commit()
-        return render_template('admin/rechazo_enviado.html', motivo=motivo, denuncia=denuncia)
-    except Exception as e:
-        db.session.rollback()
-        flash(f"Error al rechazar la denuncia: {str(e)}", "error")
-        return redirect(url_for('ver_denuncia', id=denuncia.id))
-
-
 @app.route('/admin/logout')
 def admin_logout():
-    session.pop('admin_id', None)
-    session.pop('admin_nombre', None)
-    session.pop('admin_rol', None)
-    return redirect(url_for('admin_main'))
+    session.clear()
+    return redirect(url_for('admin_login'))
 
 
 if __name__ == '__main__':

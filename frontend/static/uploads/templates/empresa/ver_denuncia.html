@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denuncia #{{ '%03d' % d.id }} - {{ empresa_nombre or 'Portal Empresa' }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-app: #f6f7f9;
+            --card-bg: #ffffff;
+            --text-main: #18181b;
+            --text-muted: #71717a;
+            --border-color: #e5e7eb;
+            --soft-fill: #f9fafb;
+            --accent: #f98006;
+            --dark-btn: #262626;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-app);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-main);
+        }
+
+        .topbar {
+            height: 64px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .brand-box img {
+            height: 30px;
+            width: auto;
+        }
+
+        .company-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--soft-fill);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .company-pill .emp-tag {
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover {
+            background: var(--soft-fill);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 28px auto;
+            padding: 0 24px 40px 24px;
+        }
+
+        .flash-msg {
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .flash-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .flash-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            margin-bottom: 20px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-reciente {
+            background-color: #f6ff00;
+            color: #111111;
+        }
+
+        .badge-proceso {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .badge-cerrada {
+            background-color: #f97316;
+            color: #ffffff;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0 20px 0;
+            padding: 14px;
+            border-radius: 10px;
+            background: var(--soft-fill);
+            border: 1px solid var(--border-color);
+        }
+
+        .meta-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .meta-val {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+        }
+
+        .desc-box {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-main);
+            white-space: pre-line;
+            margin: 0 0 20px 0;
+        }
+
+        .evidence-img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            display: block;
+        }
+
+        .no-evidence {
+            padding: 28px;
+            text-align: center;
+            border-radius: 10px;
+            background: var(--soft-fill);
+            border: 1px dashed var(--border-color);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .map-box {
+            padding: 14px;
+            border-radius: 10px;
+            background: var(--soft-fill);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .btn-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            background: var(--accent);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            color: var(--text-main);
+            background: var(--card-bg);
+        }
+
+        textarea.form-control {
+            min-height: 95px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--dark-btn);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-submit:hover {
+            background: #111111;
+        }
+
+        .history-item {
+            padding: 12px 0;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .history-item:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .history-date {
+            font-size: 10px;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-group">
+            <a href="{{ url_for('empresa_dashboard') }}" class="brand-box">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo D.C.A">
+                <span>D.C.A DE S.V</span>
+            </a>
+            <div class="company-pill">
+                <span class="emp-tag">{{ empresa_etiqueta or empresa_nombre or 'EMPRESA' }}</span>
+                <span>{{ empresa_subtitulo or empresa_nombre or 'Portal Externo' }}</span>
+            </div>
+        </div>
+
+        <a href="{{ url_for('empresa_dashboard') }}" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Volver al panel
+        </a>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg {{ 'flash-success' if category == 'success' else 'flash-error' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="detail-grid">
+            <div>
+                <div class="card">
+                    <div class="header-top">
+                        <h1 class="title">Denuncia #{{ '%03d' % d.id }} · {{ d.categoria }}</h1>
+                        <span class="badge
+                            {% if d.estado == 'Reciente' %}badge-reciente
+                            {% elif d.estado == 'En Proceso' %}badge-proceso
+                            {% else %}badge-cerrada{% endif %}">
+                            {{ d.estado }}
+                        </span>
+                    </div>
+
+                    <div class="meta-grid">
+                        <div>
+                            <span class="meta-label">Fecha de registro</span>
+                            <span class="meta-val">{{ d.fecha.strftime('%d/%m/%Y %H:%M') if d.fecha else 'No registrada' }}</span>
+                        </div>
+                        <div>
+                            <span class="meta-label">Derivada a</span>
+                            <span class="meta-val">{{ d.derivada_a or empresa_nombre }}</span>
+                        </div>
+                        <div>
+                            <span class="meta-label">Área municipal origen</span>
+                            <span class="meta-val">{{ d.area_municipal or d.departamento or 'No especificada' }}</span>
+                        </div>
+                        <div>
+                            <span class="meta-label">Token de seguimiento</span>
+                            <span class="meta-val">{{ d.token or 'Cuenta registrada' }}</span>
+                        </div>
+                    </div>
+
+                    <h2 class="section-heading">Descripción completa</h2>
+                    <p class="desc-box">{{ d.descripcion }}</p>
+
+                    <h2 class="section-heading">Evidencia adjunta</h2>
+                    {% if d.ruta_imagen %}
+                        <img src="{{ url_for('static', filename='uploads/' + d.ruta_imagen) }}"
+                             alt="Evidencia de denuncia #{{ '%03d' % d.id }}" class="evidence-img">
+                    {% else %}
+                        <div class="no-evidence">Esta denuncia no cuenta con imagen adjunta.</div>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h2 class="section-heading">Ubicación reportada</h2>
+                    {% if d.latitud and d.longitud %}
+                        <div class="map-box">
+                            <div><strong>Latitud:</strong> {{ d.latitud }} · <strong>Longitud:</strong> {{ d.longitud }}</div>
+                            <a href="https://www.google.com/maps?q={{ d.latitud }},{{ d.longitud }}"
+                               target="_blank" rel="noopener noreferrer" class="btn-map">
+                                <i class="fa-solid fa-location-dot"></i> Abrir en Google Maps
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="no-evidence">No se capturaron coordenadas geográficas en este reporte.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h2 class="section-heading">Gestionar estado y seguimiento</h2>
+                    <form method="POST" action="{{ url_for('empresa_actualizar_seguimiento', id=d.id) }}">
+                        <div class="form-group">
+                            <label for="estado" class="form-label">Estado de la denuncia</label>
+                            <select name="estado" id="estado" class="form-control">
+                                <option value="Reciente" {{ 'selected' if d.estado == 'Reciente' else '' }}>Reciente</option>
+                                <option value="En Proceso" {{ 'selected' if d.estado == 'En Proceso' else '' }}>En Proceso</option>
+                                <option value="Cerrada" {{ 'selected' if d.estado == 'Cerrada' else '' }}>Cerrada</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="comentario" class="form-label">Nota / avance de la empresa</label>
+                            <textarea name="comentario" id="comentario" class="form-control"
+                                      placeholder="Describe la inspección, atención o cierre realizado...">{{ d.comentario_admin or '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Guardar actualización</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-heading">Historial de seguimiento</h2>
+                    {% for item in historial %}
+                        <div class="history-item">
+                            <span class="history-date">
+                                {{ item.fecha.strftime('%d/%m/%Y %H:%M') if item.fecha else '' }}
+                                {% if item.estado_resultante %}· Estado: <strong>{{ item.estado_resultante }}</strong>{% endif %}
+                            </span>
+                            <div>{{ item.comentario or item.accion }}</div>
+                        </div>
+                    {% else %}
+                        <div class="no-evidence">Aún no hay registros de seguimiento para esta denuncia.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
