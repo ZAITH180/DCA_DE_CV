@@ -165,32 +165,29 @@
     </header>
 
     <main class="container">
-        
+
         <section class="profile-card">
             <div class="avatar-outer">
                 <div class="avatar-circle">
                     <svg width="52" height="52" viewBox="0 0 56 56" fill="none">
-                        
                         <circle cx="28" cy="21" r="9.5" fill="#374151"/>
-                       
                         <path d="M10 50C10 39.5 17.8 33.5 28 33.5C38.2 33.5 46 39.5 46 50" fill="#1d74c6"/>
                     </svg>
                 </div>
             </div>
             <div class="profile-info">
-                <h2>{{ admin_nombre }}</h2>
-                <a href="{{ url_for('admin_ver_perfil') }}" class="ver-perfil-link">Ver perfil</a>
+                <h2>{{ admin_nombre or (usuario.username if usuario else 'Administrador') }}</h2>
+                <a href="{{ url_for('admin_perfil') }}" class="ver-perfil-link">Ver perfil</a>
             </div>
         </section>
 
-       
         <section class="menu-card">
-            <a href="{{ url_for('admin_configuracion') }}" class="menu-item">
+            <a href="{{ url_for('admin_dashboard') }}" class="menu-item">
                 <span>Configuración</span>
                 <span class="chevron">&#8250;</span>
             </a>
 
-            <a href="{{ url_for('admin_terminos') }}" class="menu-item">
+            <a href="{{ url_for('terminos') }}" class="menu-item">
                 <span>Leer términos y condiciones</span>
                 <span class="chevron">&#8250;</span>
             </a>

@@ -173,6 +173,42 @@
             transform: rotate(45deg);
             margin-bottom: 2px;
         }
+
+        /* Alerta roja superior izquierda */
+        .alerta-roja-terminos {
+            display: none;
+            position: fixed;
+            top: 76px;
+            left: 24px;
+            z-index: 9999;
+            background-color: #e10600;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            max-width: 430px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .alerta-roja-terminos.visible {
+            display: flex;
+        }
+
+        .alerta-roja-cerrar {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 2px;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -184,6 +220,12 @@
             <span class="brand-name">D.C.A DE S.V</span>
         </div>
     </header>
+
+    <!-- Alerta roja por no aceptar términos -->
+    <div id="alertaTerminos" class="alerta-roja-terminos" role="alert">
+        <span>Debes aceptar los terminos y condiciones para continuar.</span>
+        <button type="button" class="alerta-roja-cerrar" onclick="ocultarAlertaTerminos()" aria-label="Cerrar alerta">&times;</button>
+    </div>
 
     <!-- Contenido principal -->
     <main class="main-container">
@@ -203,7 +245,7 @@
                 <!-- Fila 1: Modo anónimo -->
                 <div class="action-row">
                     <a href="#"
-                       onclick="continuarAnonimo(); return false;"
+                       onclick="return manejarAcceso('{{ url_for('anonimo') }}');"
                        class="btn btn-orange">
                         Continuar de forma anónima
                     </a>
@@ -229,7 +271,7 @@
                 <!-- Fila 2: Correo electrónico -->
                 <div class="action-row">
                     <a href="#"
-                       onclick="continuarCorreo(); return false;"
+                       onclick="return manejarAcceso('{{ url_for('login') }}');"
                        class="btn btn-dark">
                         Continuar con correo electrónico
                     </a>
@@ -268,6 +310,52 @@
     </main>
 
     <script>
+        function mostrarAlertaTerminos() {
+            const alerta = document.getElementById('alertaTerminos');
+            if (alerta) {
+                alerta.classList.add('visible');
+            }
+        }
+
+        function ocultarAlertaTerminos() {
+            const alerta = document.getElementById('alertaTerminos');
+            if (alerta) {
+                alerta.classList.remove('visible');
+            }
+        }
+
+        function terminosAceptados() {
+            const checkbox = document.getElementById('terms');
+            return !!(checkbox && checkbox.checked);
+        }
+
+        function manejarAcceso(destinoUrl) {
+            if (!terminosAceptados()) {
+                mostrarAlertaTerminos();
+                return false;
+            }
+            ocultarAlertaTerminos();
+            window.location.href = destinoUrl;
+            return false;
+        }
+
+        function continuarAnonimo() {
+            return manejarAcceso("{{ url_for('anonimo') }}");
+        }
+
+        function continuarCorreo() {
+            return manejarAcceso("{{ url_for('login') }}");
+        }
+
+        function ingresarToken() {
+            if (!terminosAceptados()) {
+                mostrarAlertaTerminos();
+                return;
+            }
+            ocultarAlertaTerminos();
+            window.location.href = "{{ url_for('consultar_token') }}";
+        }
+
         function cerrarPopovers(event) {
             if (event) event.stopPropagation();
             document.querySelectorAll('.info-popover').forEach(pop => {
@@ -291,9 +379,16 @@
             cerrarPopovers();
         });
 
-        function ingresarToken() {
-            window.location.href = "{{ url_for('consultar_token') }}";
-        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const checkbox = document.getElementById('terms');
+            if (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    if (checkbox.checked) {
+                        ocultarAlertaTerminos();
+                    }
+                });
+            }
+        });
     </script>
     <script src="{{ url_for('static', filename='js/main.js') }}?v=2"></script>
 </body>

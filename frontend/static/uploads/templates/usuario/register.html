@@ -7,7 +7,56 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
+    <style>
+        .flash-alerta {
+            padding: 10px 14px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .flash-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .flash-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .alerta-roja-terminos {
+            display: none;
+            position: fixed;
+            top: 76px;
+            left: 24px;
+            z-index: 9999;
+            background-color: #e10600;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            max-width: 430px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .alerta-roja-terminos.visible {
+            display: flex;
+        }
+        .alerta-roja-cerrar {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 2px;
+            flex-shrink: 0;
+        }
+    </style>
 </head>
 <body>
 
@@ -18,35 +67,34 @@
         </div>
     </header>
 
+    <div id="alertaTerminos" class="alerta-roja-terminos" role="alert">
+        <span>Debes aceptar los terminos y condiciones para continuar.</span>
+        <button type="button" class="alerta-roja-cerrar" onclick="ocultarAlertaTerminos()" aria-label="Cerrar alerta">&times;</button>
+    </div>
+
     <main class="main-container">
         <div class="card card-login">
             <button type="button" class="btn-back" onclick="window.location.href='/login'">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
 
-            <!-- ========================================== -->
-            <!-- MENSAJES DE ALERTA (FLASH) AÑADIDOS AQUÍ -->
-            <!-- ========================================== -->
             {% with messages = get_flashed_messages(with_categories=true) %}
               {% if messages %}
                 {% for category, message in messages %}
-                  <div style="padding: 10px; margin-bottom: 15px; border-radius: 5px; text-align: center; 
-                              background-color: {{ '#f8d7da' if category == 'error' else '#d4edda' }}; 
-                              color: {{ '#721c24' if category == 'error' else '#155724' }};">
+                  <div class="flash-alerta {{ 'flash-error' if category == 'error' else 'flash-success' }}">
                     {{ message }}
                   </div>
                 {% endfor %}
               {% endif %}
             {% endwith %}
-            <!-- ========================================== -->
 
             <div class="card-logo">
                 <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo Principal">
             </div>
 
             <h1 class="card-title">Crea una cuenta nueva con tu<br>correo electrónico</h1>
-            
-            <form action="/register" method="POST" class="login-form">
+
+            <form id="formRegister" action="/register" method="POST" class="login-form">
                 <div class="form-group">
                     <label for="username">Nombre de usuario</label>
                     <input type="text" id="username" name="username" required autocomplete="off">
@@ -83,22 +131,21 @@
 
         <footer class="terms-footer">
             <label class="checkbox-container">
-                <input type="checkbox" id="terms" required>
+                <input type="checkbox" id="terms">
                 <span class="custom-checkbox"></span>
                 <span class="terms-text">
                     Al continuar, aceptas los terminos<br>
-                    y condiciones de <a href="#" class="brand-link">DEV’s<span class="orange-text">Service</span>C</a>
+                    y condiciones de <a href="{{ url_for('terminos') }}" class="brand-link" onclick="event.stopPropagation();">DEV’s<span class="orange-text">Service</span>C</a>
                 </span>
             </label>
         </footer>
     </main>
 
     <script>
-        // Lógica para mostrar/ocultar contraseña en ambos campos
         function togglePasswordVisibility(inputId, iconId) {
             const passwordInput = document.getElementById(inputId);
             const eyeIcon = document.getElementById(iconId);
-            
+
             if (passwordInput.type === 'password') {
                 passwordInput.type = 'text';
                 eyeIcon.classList.remove('fa-eye');
@@ -109,6 +156,36 @@
                 eyeIcon.classList.add('fa-eye');
             }
         }
+
+        function mostrarAlertaTerminos() {
+            const alerta = document.getElementById('alertaTerminos');
+            if (alerta) alerta.classList.add('visible');
+        }
+
+        function ocultarAlertaTerminos() {
+            const alerta = document.getElementById('alertaTerminos');
+            if (alerta) alerta.classList.remove('visible');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const terms = document.getElementById('terms');
+            const form = document.getElementById('formRegister');
+
+            if (terms) {
+                terms.addEventListener('change', function () {
+                    if (terms.checked) ocultarAlertaTerminos();
+                });
+            }
+
+            if (form && terms) {
+                form.addEventListener('submit', function (e) {
+                    if (!terms.checked) {
+                        e.preventDefault();
+                        mostrarAlertaTerminos();
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

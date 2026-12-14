@@ -1322,7 +1322,13 @@
                 {% endif %}
             {% endwith %}
 
-            <div id="avisoNuevosReportes" class="flash-msg flash-success" style="display: none;"></div>
+            {% if denuncias_nuevas_count and denuncias_nuevas_count > 0 %}
+                <div class="flash-msg flash-success" role="status">
+                    Hay {{ denuncias_nuevas_count }}
+                    {{ 'denuncia nueva registrada' if denuncias_nuevas_count == 1 else 'denuncias nuevas registradas' }}
+                    desde tu última revisión.
+                </div>
+            {% endif %}
 
             <!-- Tarjetas de métricas (visibles en Denuncias y Estadísticas) -->
             <div id="bloque-metricas" class="stats-grid">
@@ -1673,123 +1679,96 @@
                             {'categoria': 'Mantenimiento vial', 'count': 1, 'pct': 33.3},
                             {'categoria': 'Vandalismo', 'count': 1, 'pct': 33.3}
                         ] %}
-                        {% for cat in lista_tipos %}
+                        {% for item in lista_tipos %}
                             <div class="category-row">
                                 <div class="category-top">
-                                    <span class="category-name">{{ cat.categoria }}</span>
-                                    <span class="category-meta">{{ cat.count }} · {{ cat.pct }}%</span>
+                                    <span class="category-name">{{ item.categoria }}</span>
+                                    <span class="category-meta">{{ item.count }} ({{ item.pct }}%)</span>
                                 </div>
                                 <div class="progress-track">
-                                    <div class="progress-fill" data-width="{{ cat.pct }}"></div>
+                                    <div class="progress-fill" data-width="{{ item.pct }}"></div>
                                 </div>
                             </div>
                         {% endfor %}
 
-                        <div class="chart-footer-note">
-                            {% if es_ejemplo %}
-                                Total de ejemplo: 3 denuncias
-                            {% else %}
-                                Total registrado: {{ total_denuncias }} denuncias
-                            {% endif %}
-                        </div>
+                        {% if es_ejemplo %}
+                            <div class="chart-footer-note">
+                                * Mostrando datos de ejemplo mientras no existan registros reales en la base de datos.
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
 
-            <!-- Sección: Configuración (3 opciones en un solo bloque) -->
+            <!-- Sección: Configuración -->
             <div id="seccion-configuracion" class="seccion-secundaria">
                 <div class="settings-card">
-                    <h3 class="settings-card-title">Configuración</h3>
-                    <p class="settings-card-desc">Opciones generales del sistema y normativa aplicable</p>
+                    <h2 class="settings-card-title">Configuración del sistema</h2>
+                    <p class="settings-card-desc">Ajustes generales y normativas del panel administrativo</p>
 
-                    <!-- Opción 1: Modo oscuro (siempre visible) -->
                     <div class="settings-row">
                         <div>
-                            <p class="settings-item-title">Modo oscuro</p>
-                            <p class="settings-item-sub">Cambia el tema visual del panel administrativo</p>
+                            <h3 class="settings-item-title">Modo oscuro</h3>
+                            <p class="settings-item-sub">Alternar entre tema claro y oscuro en el panel</p>
                         </div>
-                        <label class="switch-control" aria-label="Modo oscuro">
-                            <input type="checkbox" id="toggleModoOscuro" onchange="alternarModoOscuro(this.checked)">
+                        <label class="switch-control" aria-label="Alternar modo oscuro">
+                            <input type="checkbox" id="switchModoOscuro">
                             <span class="switch-slider"></span>
                         </label>
                     </div>
 
-                    <!-- Opción 2: Notificaciones de nuevos reportes (siempre visible) -->
                     <div class="settings-row">
                         <div>
-                            <p class="settings-item-title">Notificaciones de nuevos reportes</p>
-                            <p class="settings-item-sub">Recibir alertas inmediatas cuando ingresen nuevas denuncias</p>
+                            <h3 class="settings-item-title">Notificaciones de nuevos reportes</h3>
+                            <p class="settings-item-sub">Mostrar aviso cuando entren denuncias nuevas desde tu última revisión</p>
                         </div>
-                        <label class="switch-control" aria-label="Notificaciones de nuevos reportes">
-                            <input type="checkbox" id="toggleNotificacionesReportes" checked onchange="alternarNotificacionesReportes(this.checked)">
+                        <label class="switch-control" aria-label="Alternar notificaciones de nuevos reportes">
+                            <input type="checkbox" id="switchNotificaciones" checked>
                             <span class="switch-slider"></span>
                         </label>
                     </div>
 
-                    <!-- Opción 3: Normativa (desplegable al presionar) -->
-                    <button type="button" class="settings-row-btn" aria-expanded="false" aria-controls="panelNormativa" onclick="alternarNormativa()">
+                    <button type="button" class="settings-row-btn" id="btnToggleNormativa" aria-expanded="false">
                         <div>
-                            <p class="settings-item-title">Normativa</p>
-                            <p class="settings-item-sub">Presiona para desplegar las normativas y obligaciones del denunciante</p>
+                            <h3 class="settings-item-title">Normativa y términos de uso</h3>
+                            <p class="settings-item-sub">Consultar políticas de privacidad, tratamiento de datos y uso del sistema</p>
                         </div>
-                        <i class="fa-solid fa-chevron-down normativa-chevron" id="chevronNormativa"></i>
+                        <i class="fa-solid fa-chevron-down normativa-chevron" id="iconoNormativa"></i>
                     </button>
 
                     <div id="panelNormativa" class="normativa-collapse">
                         <div class="normativa-header-doc">
-                            <h4>Normativas y Obligaciones del Denunciante</h4>
-                            <p>Marco Legal de El Salvador Aplicable a Software de Denuncias Municipales</p>
+                            <h4>Normativa y Términos de Uso del Sistema de Denuncias Ciudadanas (D.C.A DE S.V)</h4>
+                            <p>Lineamientos operativos y de privacidad para la administración de reportes ciudadanos</p>
                         </div>
 
                         <div class="normativa-section">
-                            <h5>1. Veracidad y buena fe (Prohibición de denuncias falsas)</h5>
-                            <p>Todo denunciante está sujeto a responsabilidad penal y administrativa si utiliza la plataforma con malicia o falsedad:</p>
+                            <h5>1. Finalidad del sistema</h5>
+                            <p>La plataforma D.C.A DE S.V está destinada a la recepción, seguimiento, derivación y control estadístico de denuncias y reportes ciudadanos.</p>
                             <ul>
-                                <li><strong>No realizar denuncias calumniosas:</strong> Según el Código Penal de El Salvador, atribuir falsamente un delito a una persona sabiendo que es inocente constituye denuncia o acusación calumniosa, calumnia o difamación.</li>
-                                <li><strong>No simular hechos:</strong> Reportar infracciones o delitos inexistentes para movilizar recursos de la alcaldía constituye simulación de delitos.</li>
-                                <li><strong>Principio de buena fe administrativa:</strong> Conforme a la Ley de Procedimientos Administrativos (LPA), el ciudadano debe actuar con lealtad y veracidad al dirigirse a la administración pública.</li>
+                                <li>Los registros deben gestionarse con trazabilidad, objetividad y oportunidad.</li>
+                                <li>El acceso administrativo está restringido a personal autorizado.</li>
                             </ul>
                         </div>
 
                         <div class="normativa-section">
-                            <h5>2. Autenticidad de la identidad (Exclusivo para el Modo con Registro)</h5>
-                            <p>Al optar por crear una cuenta con su DUI, fecha de nacimiento, teléfono y correo, el denunciante debe cumplir con:</p>
+                            <h5>2. Privacidad y confidencialidad de datos</h5>
                             <ul>
-                                <li><strong>No suplantar identidad:</strong> Ingresar un número de DUI o datos personales que pertenecen a otra persona es un delito tipificado en la Ley Especial contra los Delitos Informáticos y Conexos (LECDIC) y en el Código Penal (falsedad ideológica o suplantación de identidad).</li>
-                                <li><strong>Aceptación de notificaciones y citatorios:</strong> Al proporcionar medios de contacto directos, el usuario acepta recibir comunicaciones oficiales, requerimientos de aclaración o citatorios de la alcaldía para subsanar vacíos en la investigación, conforme a las reglas de notificación de la LPA.</li>
-                                <li><strong>Consentimiento de datos:</strong> Debe aceptar los términos de tratamiento de sus datos personales para fines estrictamente investigativos y administrativos, en cumplimiento con la normativa vigente de protección de datos en El Salvador.</li>
+                                <li>La información de contacto, ubicación y evidencia adjunta debe tratarse de forma confidencial.</li>
+                                <li>No se debe divulgar información personal de denunciantes fuera de los canales oficiales correspondientes.</li>
                             </ul>
                         </div>
 
                         <div class="normativa-section">
-                            <h5>3. Licitud y autenticidad de la evidencia digital</h5>
-                            <p>Dado que el software permite subir imágenes, videos, audios y documentos, el denunciante debe garantizar que:</p>
+                            <h5>3. Responsabilidad administrativa</h5>
                             <ul>
-                                <li><strong>No manipulación de pruebas:</strong> Está prohibido alterar, editar maliciosamente o fabricar documentos, audios o imágenes digitales (delito de falsedad material/documental y delitos informáticos bajo la LECDIC).</li>
-                                <li><strong>Obtención lícita (Respeto a la intimidad):</strong> Conforme al Artículo 2 de la Constitución de El Salvador (derecho a la intimidad) y la LECDIC, la evidencia no debe obtenerse mediante interceptación ilegal de comunicaciones privadas, hackeo o invasión ilícita a la morada/privacidad de terceros. Las grabaciones o fotos en espacios públicos o donde el denunciante es parte de la conversación suelen ser admisibles, pero no así el espionaje digital.</li>
-                            </ul>
-                        </div>
-
-                        <div class="normativa-section">
-                            <h5>4. Responsabilidad en el seguimiento y resguardo de credenciales (Exclusivo para el Modo Anónimo)</h5>
-                            <p>Aunque el modo anónimo protege la identidad del usuario mediante un token único, el denunciante asume cargas específicas:</p>
-                            <ul>
-                                <li><strong>Deber de custodia del token:</strong> Al ser una credencial secreta que se muestra una sola vez (sin permitir capturas de pantalla), el usuario es el único responsable de anotarla y resguardarla. La alcaldía no tiene obligación legal de recuperar un acceso anónimo perdido.</li>
-                                <li><strong>Carga de revisión activa:</strong> Al no existir un canal de notificación automática (ni correo ni teléfono), el denunciante acepta que es su responsabilidad ingresar periódicamente con su token para revisar los mensajes de los administradores y responder a tiempo si desea que su caso avance.</li>
-                                <li><strong>Límites del anonimato:</strong> El anonimato administrativo protege al ciudadano frente a represalias, pero no lo exime de responsabilidad si utiliza el canal para proferir amenazas, extorsiones o delitos informáticos contra empleados municipales o terceros.</li>
-                            </ul>
-                        </div>
-
-                        <div class="normativa-section">
-                            <h5>5. Pertinencia y respeto en la denuncia</h5>
-                            <ul>
-                                <li><strong>Lenguaje respetuoso:</strong> Según la LPA y el ejercicio del derecho de petición (Art. 18 de la Constitución), las solicitudes y denuncias ante la autoridad deben formularse en términos respetuosos, evitando insultos, lenguaje de odio o amenazas hacia los funcionarios que procesan el caso.</li>
-                                <li><strong>Competencia municipal:</strong> El denunciante debe comprender que el canal es para hechos competencia de la alcaldía (ordenanzas municipales, servicios públicos, faltas administrativas o ética de empleados municipales). Si reporta delitos graves de competencia fiscal/policial, el uso de la app no sustituye la denuncia formal ante la Fiscalía General de la República (FGR) o la Policía Nacional Civil (PNC) cuando la ley exija comparecencia personal.</li>
+                                <li>Cada cambio de estado, comentario o derivación a entidades externas (como AES o ANDA) queda registrado en el historial.</li>
+                                <li>El cierre de una denuncia requiere revisión del caso y respaldo de la gestión realizada.</li>
                             </ul>
                         </div>
 
                         <div class="normativa-nota">
-                            <strong>Nota de Implementación:</strong> Se recomienda presentar estas obligaciones como Términos y Condiciones de Uso de aceptación obligatoria antes de enviar cualquier denuncia, tanto en el registro de cuenta como en el acceso al modo anónimo.
+                            <strong>Nota:</strong> El incumplimiento de estas disposiciones en el manejo de datos o expedientes puede derivar en auditoría interna y revocación de accesos.
                         </div>
                     </div>
                 </div>
@@ -1798,225 +1777,202 @@
     </div>
 
     <script>
-        let rolFiltroActual = 'todos';
-        const POR_PAGINA_USUARIOS = 6;
-        const CLAVE_MODO_OSCURO = 'dca_admin_modo_oscuro';
-        const CLAVE_NOTIF_REPORTES = 'dca_admin_notif_reportes';
-        const CLAVE_ULTIMO_ID_VISTO = 'dca_admin_ultimo_id_denuncia';
-        const MAX_DENUNCIA_ID_ACTUAL = parseInt(document.body.dataset.maxDenunciaId || '0', 10) || 0;
+        (function () {
+            const switchNotif = document.getElementById("switchNotificaciones");
+            const switchOscuro = document.getElementById("switchModoOscuro");
 
-        function aplicarDimensionesGraficas() {
-            document.querySelectorAll('.bar-fill[data-height]').forEach(el => {
-                const h = parseFloat(el.dataset.height || '0');
-                el.style.height = `${Number.isFinite(h) ? h : 0}px`;
+            // Aplicar alturas de barras y anchos de progreso desde data-*
+            document.querySelectorAll(".bar-fill[data-height]").forEach(function (el) {
+                const h = Number(el.getAttribute("data-height") || 0);
+                el.style.height = (h > 0 ? Math.max(h, 6) : 0) + "px";
             });
-            document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
-                const w = parseFloat(el.dataset.width || '0');
-                el.style.width = `${Number.isFinite(w) ? w : 0}%`;
+            document.querySelectorAll(".progress-fill[data-width]").forEach(function (el) {
+                const w = Number(el.getAttribute("data-width") || 0);
+                el.style.width = Math.min(100, Math.max(0, w)) + "%";
             });
-        }
 
-        function alternarNormativa() {
-            const panel = document.getElementById('panelNormativa');
-            const chevron = document.getElementById('chevronNormativa');
-            const btn = document.querySelector('.settings-row-btn');
-            if (!panel) return;
-            const abierto = panel.classList.toggle('open');
-            if (chevron) chevron.classList.toggle('open', abierto);
-            if (btn) btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
-        }
-
-        function aplicarModoOscuro(activo) {
-            document.body.classList.toggle('dark-mode', Boolean(activo));
-            const chk = document.getElementById('toggleModoOscuro');
-            if (chk) chk.checked = Boolean(activo);
-        }
-
-        function alternarModoOscuro(activo) {
-            localStorage.setItem(CLAVE_MODO_OSCURO, activo ? '1' : '0');
-            aplicarModoOscuro(activo);
-        }
-
-        function comprobarNuevasDenuncias() {
-            const aviso = document.getElementById('avisoNuevosReportes');
-            const notifActivas = localStorage.getItem(CLAVE_NOTIF_REPORTES) !== '0';
-            if (!aviso) return;
-
-            const ultimoVistoRaw = localStorage.getItem(CLAVE_ULTIMO_ID_VISTO);
-            if (ultimoVistoRaw === null) {
-                localStorage.setItem(CLAVE_ULTIMO_ID_VISTO, String(MAX_DENUNCIA_ID_ACTUAL));
-                aviso.style.display = 'none';
-                return;
+            // Modo oscuro persistente
+            if (localStorage.getItem("dca_admin_dark") === "1") {
+                document.body.classList.add("dark-mode");
+                if (switchOscuro) switchOscuro.checked = true;
+            }
+            if (switchOscuro) {
+                switchOscuro.addEventListener("change", function () {
+                    if (switchOscuro.checked) {
+                        document.body.classList.add("dark-mode");
+                        localStorage.setItem("dca_admin_dark", "1");
+                    } else {
+                        document.body.classList.remove("dark-mode");
+                        localStorage.setItem("dca_admin_dark", "0");
+                    }
+                });
             }
 
-            const ultimoVisto = parseInt(ultimoVistoRaw, 10) || 0;
-            if (notifActivas && MAX_DENUNCIA_ID_ACTUAL > ultimoVisto) {
-                const nuevas = MAX_DENUNCIA_ID_ACTUAL - ultimoVisto;
-                aviso.textContent = nuevas === 1
-                    ? 'Hay 1 denuncia nueva registrada desde tu última revisión.'
-                    : `Hay ${nuevas} denuncias nuevas registradas desde tu última revisión.`;
-                aviso.style.display = 'block';
-            } else {
-                aviso.style.display = 'none';
+            // El aviso de denuncias nuevas ya se renderiza en el servidor con Jinja.
+            // El switch solo guarda la preferencia del usuario para futuras versiones.
+            if (localStorage.getItem("dca_admin_notif") === "0" && switchNotif) {
+                switchNotif.checked = false;
+            }
+            if (switchNotif) {
+                switchNotif.addEventListener("change", function () {
+                    localStorage.setItem("dca_admin_notif", switchNotif.checked ? "1" : "0");
+                });
+            }
+
+            // Acordeón de normativa
+            const btnNorm = document.getElementById("btnToggleNormativa");
+            const panelNorm = document.getElementById("panelNormativa");
+            const iconNorm = document.getElementById("iconoNormativa");
+            if (btnNorm && panelNorm) {
+                btnNorm.addEventListener("click", function () {
+                    const abierto = panelNorm.classList.toggle("open");
+                    btnNorm.setAttribute("aria-expanded", abierto ? "true" : "false");
+                    if (iconNorm) iconNorm.classList.toggle("open", abierto);
+                });
+            }
+        })();
+
+        // Cambio de pestañas en el sidebar
+        function cambiarPestana(pestana, btnEl) {
+            document.querySelectorAll(".sidebar .nav-item").forEach(function (b) {
+                b.classList.remove("active");
+            });
+            if (btnEl) btnEl.classList.add("active");
+
+            const secDenuncias = document.getElementById("seccion-denuncias");
+            const secUsuarios = document.getElementById("seccion-usuarios");
+            const secEstadisticas = document.getElementById("seccion-estadisticas");
+            const secConfig = document.getElementById("seccion-configuracion");
+            const bloqueMetricas = document.getElementById("bloque-metricas");
+            const titulo = document.getElementById("tituloPrincipal");
+            const subtitulo = document.getElementById("subtituloPrincipal");
+            const badgeUsers = document.getElementById("contadorUsuariosBadge");
+
+            [secUsuarios, secEstadisticas, secConfig].forEach(function (sec) {
+                if (sec) sec.classList.remove("visible");
+            });
+            if (secDenuncias) secDenuncias.style.display = "none";
+            if (bloqueMetricas) bloqueMetricas.style.display = "none";
+            if (badgeUsers) badgeUsers.style.display = "none";
+
+            if (pestana === "denuncias") {
+                if (secDenuncias) secDenuncias.style.display = "block";
+                if (bloqueMetricas) bloqueMetricas.style.display = "grid";
+                if (titulo) titulo.textContent = "Gestión de Denuncias";
+                if (subtitulo) subtitulo.textContent = "{{ total_denuncias }} denuncias registradas en la plataforma de atención ciudadana";
+            } else if (pestana === "usuarios") {
+                if (secUsuarios) secUsuarios.classList.add("visible");
+                if (badgeUsers) badgeUsers.style.display = "inline-block";
+                if (titulo) titulo.textContent = "Administración de Usuarios";
+                if (subtitulo) subtitulo.textContent = "Gestión de cuentas, roles y permisos institucionales";
+                if (typeof renderizarUsuarios === "function") renderizarUsuarios(1);
+            } else if (pestana === "estadisticas") {
+                if (secEstadisticas) secEstadisticas.classList.add("visible");
+                if (bloqueMetricas) bloqueMetricas.style.display = "grid";
+                if (titulo) titulo.textContent = "Estadísticas";
+                if (subtitulo) subtitulo.textContent = "Resumen visual del comportamiento de denuncias";
+            } else if (pestana === "configuracion") {
+                if (secConfig) secConfig.classList.add("visible");
+                if (titulo) titulo.textContent = "Configuración";
+                if (subtitulo) subtitulo.textContent = "Preferencias del panel y normativas vigentes";
             }
         }
 
-        function alternarNotificacionesReportes(activo) {
-            localStorage.setItem(CLAVE_NOTIF_REPORTES, activo ? '1' : '0');
-            if (activo) {
-                comprobarNuevasDenuncias();
-            } else {
-                const aviso = document.getElementById('avisoNuevosReportes');
-                if (aviso) aviso.style.display = 'none';
-            }
-        }
-
+        // Búsqueda en tabla de denuncias
         function filtrarTabla() {
-            const texto = document.getElementById('buscadorDenuncias').value.trim().toLowerCase();
-            const filas = document.querySelectorAll('#tablaDenuncias .fila-denuncia');
-
-            filas.forEach(fila => {
-                const contenido = fila.getAttribute('data-buscar') || '';
-                fila.style.display = contenido.includes(texto) ? '' : 'none';
+            const input = document.getElementById("buscadorDenuncias");
+            const filtro = (input ? input.value : "").trim().toLowerCase();
+            document.querySelectorAll("#tablaDenuncias tbody tr.fila-denuncia").forEach(function (fila) {
+                const texto = (fila.dataset.buscar || fila.textContent || "").toLowerCase();
+                fila.style.display = !filtro || texto.includes(filtro) ? "" : "none";
             });
         }
+
+        // Filtro y paginación de usuarios
+        let rolUsuarioActivo = "todos";
+        let paginaUsuarioActual = 1;
+        const usuariosPorPagina = 8;
 
         function seleccionarRolFiltro(rol, btn) {
-            rolFiltroActual = rol;
-            document.querySelectorAll('#filtroRoles .role-pill').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            rolUsuarioActivo = rol || "todos";
+            document.querySelectorAll("#filtroRoles .role-pill").forEach(function (b) {
+                b.classList.remove("active");
+            });
+            if (btn) btn.classList.add("active");
             renderizarUsuarios(1);
         }
 
-        function renderizarUsuarios(pagina = 1) {
-            const filas = Array.from(document.querySelectorAll('#cuerpoTablaUsuarios .fila-usuario'));
-            if (!filas.length) return;
+        function renderizarUsuarios(pagina) {
+            const cuerpo = document.getElementById("cuerpoTablaUsuarios");
+            if (!cuerpo) return;
 
-            const texto = (document.getElementById('buscadorUsuarios')?.value || '').trim().toLowerCase();
-            const filtradas = filas.filter(fila => {
-                const coincideTexto = !texto || (fila.getAttribute('data-buscar') || '').includes(texto);
-                const rolFila = fila.getAttribute('data-rol') || '';
-                const coincideRol = rolFiltroActual === 'todos' || rolFila === rolFiltroActual;
-                return coincideTexto && coincideRol;
+            const todasFilas = Array.from(cuerpo.querySelectorAll("tr.fila-usuario"));
+            const buscador = document.getElementById("buscadorUsuarios");
+            const consulta = (buscador ? buscador.value : "").trim().toLowerCase();
+
+            const filtradas = todasFilas.filter(function (fila) {
+                const coincideRol = rolUsuarioActivo === "todos" || fila.dataset.rol === rolUsuarioActivo;
+                const texto = (fila.dataset.buscar || fila.textContent || "").toLowerCase();
+                const coincideTexto = !consulta || texto.includes(consulta);
+                return coincideRol && coincideTexto;
             });
 
-            const total = filtradas.length;
-            const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA_USUARIOS));
-            const pagActual = Math.min(Math.max(1, pagina), totalPaginas);
-            const inicio = (pagActual - 1) * POR_PAGINA_USUARIOS;
-            const fin = inicio + POR_PAGINA_USUARIOS;
+            const totalFiltradas = filtradas.length;
+            const totalPaginas = Math.max(1, Math.ceil(totalFiltradas / usuariosPorPagina));
+            paginaUsuarioActual = Math.min(Math.max(1, pagina || 1), totalPaginas);
 
-            filas.forEach(f => f.style.display = 'none');
-            filtradas.slice(inicio, fin).forEach(f => f.style.display = '');
+            const inicio = (paginaUsuarioActual - 1) * usuariosPorPagina;
+            const fin = inicio + usuariosPorPagina;
 
-            const textoPag = document.getElementById('textoPaginacionUsuarios');
+            todasFilas.forEach(function (fila) {
+                fila.style.display = "none";
+            });
+            filtradas.slice(inicio, fin).forEach(function (fila) {
+                fila.style.display = "";
+            });
+
+            const textoPag = document.getElementById("textoPaginacionUsuarios");
             if (textoPag) {
-                const desde = total === 0 ? 0 : inicio + 1;
-                const hasta = Math.min(fin, total);
-                textoPag.textContent = `Mostrando ${desde}-${hasta} de ${total} usuarios`;
+                const desde = totalFiltradas === 0 ? 0 : inicio + 1;
+                const hasta = Math.min(fin, totalFiltradas);
+                textoPag.textContent = "Mostrando " + desde + "-" + hasta + " de " + totalFiltradas + " usuarios";
             }
 
-            const controles = document.getElementById('controlesPaginacionUsuarios');
+            const controles = document.getElementById("controlesPaginacionUsuarios");
             if (controles) {
-                controles.innerHTML = '';
+                controles.innerHTML = "";
                 for (let p = 1; p <= totalPaginas; p++) {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'page-btn-num' + (p === pagActual ? ' active' : '');
-                    b.textContent = p;
-                    b.onclick = () => renderizarUsuarios(p);
+                    const b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "page-btn-num" + (p === paginaUsuarioActual ? " active" : "");
+                    b.textContent = String(p);
+                    b.onclick = (function (numPag) {
+                        return function () { renderizarUsuarios(numPag); };
+                    })(p);
                     controles.appendChild(b);
                 }
             }
         }
 
-        function abrirModalUsuario(id, nombre, email, rol) {
-            document.getElementById('formEditarUsuario').action = `/admin/usuarios/${id}/actualizar`;
-            document.getElementById('editUserNombre').value = nombre;
-            document.getElementById('editUserEmail').value = email;
-            document.getElementById('editUserRol').value = rol;
-            document.getElementById('editUserPassword').value = '';
-            document.getElementById('modalEditarUsuario').classList.add('open');
-        }
-
+        // Modal editar usuario
         function abrirModalDesdeBoton(btn) {
-            abrirModalUsuario(
-                Number(btn.dataset.id),
-                btn.dataset.nombre || '',
-                btn.dataset.email || '',
-                btn.dataset.rol || 'usuario'
-            );
+            const modal = document.getElementById("modalEditarUsuario");
+            const form = document.getElementById("formEditarUsuario");
+            if (!modal || !form || !btn) return;
+
+            const id = btn.dataset.id;
+            form.action = "/admin/usuarios/" + id + "/actualizar";
+            document.getElementById("editUserNombre").value = btn.dataset.nombre || "";
+            document.getElementById("editUserEmail").value = btn.dataset.email || "";
+            document.getElementById("editUserRol").value = btn.dataset.rol || "usuario";
+            document.getElementById("editUserPassword").value = "";
+            modal.classList.add("open");
         }
 
         function cerrarModalUsuario() {
-            document.getElementById('modalEditarUsuario').classList.remove('open');
+            const modal = document.getElementById("modalEditarUsuario");
+            if (modal) modal.classList.remove("open");
         }
-
-        function cambiarPestana(tab, btnElemento) {
-            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-            btnElemento.classList.add('active');
-
-            const seccionDenuncias = document.getElementById('seccion-denuncias');
-            const bloqueMetricas = document.getElementById('bloque-metricas');
-            const tituloPrincipal = document.getElementById('tituloPrincipal');
-            const subtituloPrincipal = document.getElementById('subtituloPrincipal');
-            const badgeUsuarios = document.getElementById('contadorUsuariosBadge');
-            const secundarias = document.querySelectorAll('.seccion-secundaria');
-
-            secundarias.forEach(sec => sec.classList.remove('visible'));
-            if (badgeUsuarios) badgeUsuarios.style.display = 'none';
-
-            if (tab === 'denuncias') {
-                seccionDenuncias.style.display = 'block';
-                bloqueMetricas.style.display = 'grid';
-                tituloPrincipal.textContent = 'Gestión de Denuncias';
-                subtituloPrincipal.textContent = '{{ total_denuncias }} denuncias registradas en la plataforma de atención ciudadana';
-                localStorage.setItem(CLAVE_ULTIMO_ID_VISTO, String(MAX_DENUNCIA_ID_ACTUAL));
-                const aviso = document.getElementById('avisoNuevosReportes');
-                if (aviso) aviso.style.display = 'none';
-            } else if (tab === 'estadisticas') {
-                seccionDenuncias.style.display = 'none';
-                bloqueMetricas.style.display = 'grid';
-                tituloPrincipal.textContent = 'Gestión de Estadísticas';
-                subtituloPrincipal.textContent = 'Consulta las estadísticas de las denuncias realizadas.';
-                document.getElementById('seccion-estadisticas').classList.add('visible');
-            } else {
-                seccionDenuncias.style.display = 'none';
-                bloqueMetricas.style.display = 'none';
-                if (tab === 'usuarios') {
-                    tituloPrincipal.textContent = 'Administración de usuarios';
-                    subtituloPrincipal.textContent = 'Consulta los usuarios registrados y administra sus permisos de acceso.';
-                    if (badgeUsuarios) badgeUsuarios.style.display = 'inline-block';
-                    renderizarUsuarios(1);
-                } else if (tab === 'configuracion') {
-                    tituloPrincipal.textContent = 'Configuración';
-                    subtituloPrincipal.textContent = 'Ajustes generales del panel de administración';
-                }
-                const objetivo = document.getElementById('seccion-' + tab);
-                if (objetivo) {
-                    objetivo.classList.add('visible');
-                }
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            aplicarDimensionesGraficas();
-            aplicarModoOscuro(localStorage.getItem(CLAVE_MODO_OSCURO) === '1');
-            const chkNotif = document.getElementById('toggleNotificacionesReportes');
-            if (chkNotif) {
-                chkNotif.checked = localStorage.getItem(CLAVE_NOTIF_REPORTES) !== '0';
-            }
-            comprobarNuevasDenuncias();
-            renderizarUsuarios(1);
-
-            const params = new URLSearchParams(window.location.search);
-            const tabParam = params.get('tab');
-            if (tabParam) {
-                const btnTab = document.querySelector(`.nav-item[data-tab="${tabParam}"]`);
-                if (btnTab) cambiarPestana(tabParam, btnTab);
-            }
-        });
     </script>
-
 </body>
 </html>

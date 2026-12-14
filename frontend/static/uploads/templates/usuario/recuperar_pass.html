@@ -7,6 +7,97 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .flash-alerta {
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .flash-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .flash-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .buscando-box {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background-color: #fff7ed;
+            border: 1px solid #fdba74;
+            text-align: center;
+            color: #9a3412;
+        }
+        .buscando-box.activo {
+            display: block;
+        }
+        .buscando-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .spinner-dca {
+            width: 18px;
+            height: 18px;
+            border: 3px solid #fed7aa;
+            border-top-color: #f98006;
+            border-radius: 50%;
+            animation: girar 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes girar {
+            to { transform: rotate(360deg); }
+        }
+        .barra-progreso-contenedor {
+            width: 100%;
+            height: 8px;
+            background-color: #ffedd5;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .barra-progreso-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #f98006;
+            transition: width 0.25s linear;
+        }
+        .buscando-subtexto {
+            font-size: 11px;
+            font-weight: 500;
+            color: #7c2d12;
+        }
+        .resultado-box {
+            display: none;
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+        .resultado-box.visible {
+            display: block;
+        }
+        .btn-deshabilitado {
+            opacity: 0.65;
+            pointer-events: none;
+        }
+    </style>
 </head>
 <body>
     <header class="navbar">
@@ -25,9 +116,7 @@
             {% with messages = get_flashed_messages(with_categories=true) %}
               {% if messages %}
                 {% for category, message in messages %}
-                  <div style="padding: 10px; margin-bottom: 15px; border-radius: 5px; text-align: center; font-size: 13px;
-                              background-color: {{ '#f8d7da' if category == 'error' else '#d4edda' }};
-                              color: {{ '#721c24' if category == 'error' else '#155724' }};">
+                  <div class="flash-alerta {{ 'flash-error' if category == 'error' else 'flash-success' }}">
                     {{ message }}
                   </div>
                 {% endfor %}
@@ -39,16 +128,125 @@
             </div>
 
             <h1 class="card-title" style="margin-bottom: 25px;">Recuperar tu contraseña</h1>
-            
-            <form action="/recuperar" method="POST" class="login-form">
+
+            <form id="formRecuperar" action="/recuperar" method="POST" class="login-form">
                 <div class="form-group">
                     <label for="email">Ingresa el correo electrónico de tu cuenta.</label>
-                    <input type="email" id="email" name="email" required autocomplete="off">
+                    <input type="email" id="email" name="email" required autocomplete="off" placeholder="ejemplo@correo.com">
                 </div>
 
-                <button type="submit" class="btn btn-orange" style="margin-top: 15px;">Enviar código de recuperación</button>
+                <button type="submit" id="btnVerificar" class="btn btn-orange" style="margin-top: 15px;">
+                    Verificar correo
+                </button>
             </form>
+
+            <!-- Estado de búsqueda durante 10 segundos -->
+            <div id="buscandoBox" class="buscando-box" role="status" aria-live="polite">
+                <div class="buscando-header">
+                    <span class="spinner-dca"></span>
+                    <span>Buscando correo en la base de datos...</span>
+                </div>
+                <div class="barra-progreso-contenedor">
+                    <div id="barraProgreso" class="barra-progreso-fill"></div>
+                </div>
+                <div id="textoContador" class="buscando-subtexto">
+                    Verificando cuenta, por favor espera 10 segundos...
+                </div>
+            </div>
+
+            <!-- Resultado visible -->
+            <div id="resultadoBox" class="resultado-box" role="alert"></div>
         </div>
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('formRecuperar');
+            const inputEmail = document.getElementById('email');
+            const btnVerificar = document.getElementById('btnVerificar');
+            const buscandoBox = document.getElementById('buscandoBox');
+            const barraProgreso = document.getElementById('barraProgreso');
+            const textoContador = document.getElementById('textoContador');
+            const resultadoBox = document.getElementById('resultadoBox');
+
+            let enProceso = false;
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (enProceso) return;
+
+                const correo = inputEmail.value.trim();
+                if (!correo) return;
+
+                enProceso = true;
+                btnVerificar.classList.add('btn-deshabilitado');
+                btnVerificar.textContent = 'Buscando...';
+                inputEmail.readOnly = true;
+
+                resultadoBox.className = 'resultado-box';
+                resultadoBox.textContent = '';
+
+                barraProgreso.style.width = '0%';
+                textoContador.textContent = 'Verificando cuenta, por favor espera 10 segundos...';
+                buscandoBox.classList.add('activo');
+
+                const duracionTotalMs = 10000;
+                const inicio = Date.now();
+
+                const intervalo = setInterval(() => {
+                    const transcurrido = Date.now() - inicio;
+                    const porcentaje = Math.min(100, (transcurrido / duracionTotalMs) * 100);
+                    const restantes = Math.max(0, Math.ceil((duracionTotalMs - transcurrido) / 1000));
+
+                    barraProgreso.style.width = porcentaje + '%';
+                    textoContador.textContent = restantes > 0
+                        ? `Buscando en el sistema... ${restantes}s`
+                        : 'Finalizando validación...';
+                }, 200);
+
+                try {
+                    const [respuesta] = await Promise.all([
+                        fetch("{{ url_for('api_verificar_correo') }}", {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email: correo })
+                        }),
+                        new Promise(resolve => setTimeout(resolve, duracionTotalMs))
+                    ]);
+
+                    clearInterval(intervalo);
+                    barraProgreso.style.width = '100%';
+                    buscandoBox.classList.remove('activo');
+
+                    const datos = await respuesta.json();
+
+                    if (datos.registrado) {
+                        resultadoBox.className = 'resultado-box flash-success visible';
+                        resultadoBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${datos.mensaje}`;
+                        setTimeout(() => {
+                            window.location.href = datos.redirect_url || "{{ url_for('nueva_password') }}";
+                        }, 1800);
+                    } else {
+                        resultadoBox.className = 'resultado-box flash-error visible';
+                        resultadoBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${datos.mensaje}`;
+                        enProceso = false;
+                        btnVerificar.classList.remove('btn-deshabilitado');
+                        btnVerificar.textContent = 'Verificar correo';
+                        inputEmail.readOnly = false;
+                        inputEmail.focus();
+                    }
+                } catch (err) {
+                    clearInterval(intervalo);
+                    buscandoBox.classList.remove('activo');
+                    resultadoBox.className = 'resultado-box flash-error visible';
+                    resultadoBox.textContent = 'Ocurrió un error al consultar la base de datos. Intenta nuevamente.';
+                    enProceso = false;
+                    btnVerificar.classList.remove('btn-deshabilitado');
+                    btnVerificar.textContent = 'Verificar correo';
+                    inputEmail.readOnly = false;
+                }
+            });
+        });
+    </script>
 </body>
 </html>

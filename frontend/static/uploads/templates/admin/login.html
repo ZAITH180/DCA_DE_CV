@@ -110,6 +110,19 @@
             cursor: pointer;
             font-size: 14px;
         }
+        .terms-check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #444;
+            line-height: 1.4;
+        }
+        .terms-check-row input {
+            margin-top: 2px;
+            cursor: pointer;
+        }
         .btn-naranja {
             width: 100%;
             background-color: #f98006;
@@ -137,6 +150,33 @@
             margin-bottom: 16px;
             text-align: center;
         }
+        #alertaTerminos {
+            display: none;
+            position: fixed;
+            top: 76px;
+            left: 24px;
+            z-index: 9999;
+            background: #e10600;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            align-items: center;
+            gap: 16px;
+            max-width: 420px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        #alertaTerminos button {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+        }
     </style>
 </head>
 <body>
@@ -145,6 +185,11 @@
         <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo D.C.A">
         <span>D.C.A DE S.V</span>
     </header>
+
+    <div id="alertaTerminos" role="alert">
+        <span>Debes aceptar los terminos y condiciones para continuar.</span>
+        <button type="button" onclick="ocultarAlertaTerminos()" aria-label="Cerrar aviso">&times;</button>
+    </div>
 
     <main class="centro-container">
         <div class="card-login">
@@ -164,7 +209,7 @@
                 {% endif %}
             {% endwith %}
 
-            <form method="POST" action="{{ url_for('admin_login') }}">
+            <form id="formAdminLogin" method="POST" action="{{ url_for('admin_login') }}">
                 <div class="campo-grupo">
                     <label class="campo-label" for="email">Correo electrónico</label>
                     <input type="email" id="email" name="email" class="campo-input" required>
@@ -179,6 +224,11 @@
                         </button>
                     </div>
                 </div>
+
+                <label class="terms-check-row">
+                    <input type="checkbox" id="terms" name="acepta_terminos">
+                    <span>Acepto los <a href="{{ url_for('terminos') }}" style="color:#f98006; font-weight:600;">términos y condiciones</a> de D.C.A DE S.V.</span>
+                </label>
 
                 <button type="submit" class="btn-naranja">Iniciar sesión</button>
             </form>
@@ -197,6 +247,36 @@
                 icono.classList.replace('fa-eye-slash', 'fa-eye');
             }
         }
+
+        function mostrarAlertaTerminos() {
+            const alerta = document.getElementById('alertaTerminos');
+            if (alerta) alerta.style.display = 'flex';
+        }
+
+        function ocultarAlertaTerminos() {
+            const alerta = document.getElementById('alertaTerminos');
+            if (alerta) alerta.style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const terms = document.getElementById('terms');
+            const form = document.getElementById('formAdminLogin');
+
+            if (terms) {
+                terms.addEventListener('change', function () {
+                    if (terms.checked) ocultarAlertaTerminos();
+                });
+            }
+
+            if (form && terms) {
+                form.addEventListener('submit', function (e) {
+                    if (!terms.checked) {
+                        e.preventDefault();
+                        mostrarAlertaTerminos();
+                    }
+                });
+            }
+        });
     </script>
 
 </body>

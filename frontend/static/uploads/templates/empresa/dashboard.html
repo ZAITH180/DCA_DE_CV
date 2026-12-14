@@ -1009,48 +1009,50 @@
                         <p class="chart-sub">Distribución por categoría</p>
 
                         {% set lista_tipos = datos_tipo or [] %}
-                        {% for cat in lista_tipos %}
+                        {% for item in lista_tipos %}
                             <div class="category-row">
                                 <div class="category-top">
-                                    <span class="category-name">{{ cat.categoria }}</span>
-                                    <span class="category-meta">{{ cat.count }} · {{ cat.pct }}%</span>
+                                    <span class="category-name">{{ item.categoria }}</span>
+                                    <span class="category-meta">{{ item.count }} ({{ item.pct }}%)</span>
                                 </div>
                                 <div class="progress-track">
-                                    <div class="progress-fill" data-width="{{ cat.pct }}"></div>
+                                    <div class="progress-fill" data-width="{{ item.pct }}"></div>
                                 </div>
                             </div>
                         {% endfor %}
 
-                        <div class="chart-footer-note">
-                            Total asignado: {{ total_denuncias }} denuncias
-                        </div>
+                        {% if es_ejemplo %}
+                            <div class="chart-footer-note">
+                                * Mostrando datos de ejemplo mientras no existan registros reales asignados a esta entidad.
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
 
             <div id="seccion-configuracion" class="seccion-secundaria">
                 <div class="settings-card">
-                    <h3 class="settings-card-title">Configuración del portal</h3>
-                    <p class="settings-card-desc">Preferencias visuales y de alertas para {{ empresa_nombre or 'la entidad' }}</p>
+                    <h2 class="settings-card-title">Configuración del portal</h2>
+                    <p class="settings-card-desc">Preferencias visuales y de notificación para {{ empresa_nombre or 'la entidad externa' }}</p>
 
                     <div class="settings-row">
                         <div>
-                            <p class="settings-item-title">Modo oscuro</p>
-                            <p class="settings-item-sub">Cambia el tema visual del portal</p>
+                            <h3 class="settings-item-title">Modo oscuro</h3>
+                            <p class="settings-item-sub">Alternar entre tema claro y oscuro en el portal</p>
                         </div>
-                        <label class="switch-control" aria-label="Modo oscuro">
-                            <input type="checkbox" id="toggleModoOscuro" onchange="alternarModoOscuro(this.checked)">
+                        <label class="switch-control" aria-label="Alternar modo oscuro">
+                            <input type="checkbox" id="switchModoOscuro">
                             <span class="switch-slider"></span>
                         </label>
                     </div>
 
                     <div class="settings-row">
                         <div>
-                            <p class="settings-item-title">Notificaciones de nuevos reportes</p>
-                            <p class="settings-item-sub">Avisar cuando la alcaldía derive nuevas denuncias a esta entidad</p>
+                            <h3 class="settings-item-title">Notificaciones de nuevos reportes</h3>
+                            <p class="settings-item-sub">Mostrar aviso cuando entren denuncias nuevas asignadas desde tu última revisión</p>
                         </div>
-                        <label class="switch-control" aria-label="Notificaciones de nuevos reportes">
-                            <input type="checkbox" id="toggleNotificacionesReportes" checked onchange="alternarNotificacionesReportes(this.checked)">
+                        <label class="switch-control" aria-label="Alternar notificaciones de nuevos reportes">
+                            <input type="checkbox" id="switchNotificaciones" checked>
                             <span class="switch-slider"></span>
                         </label>
                     </div>
@@ -1060,120 +1062,112 @@
     </div>
 
     <script>
-        const CLAVE_MODO_OSCURO = 'dca_empresa_modo_oscuro';
-        const CLAVE_NOTIF_REPORTES = 'dca_empresa_notif_reportes';
-        const CLAVE_ULTIMO_ID_VISTO = 'dca_empresa_ultimo_id_{{ empresa_etiqueta or "default" }}';
-        const MAX_DENUNCIA_ID_ACTUAL = parseInt(document.body.dataset.maxDenunciaId || '0', 10) || 0;
+        (function () {
+            const maxDenunciaId = Number(document.body.dataset.maxDenunciaId || 0);
+            const nuevasDesdeRevision = Number("{{ denuncias_nuevas_count or 0 }}");
+            const empresaTag = "{{ (empresa_etiqueta or empresa_nombre or 'empresa')|lower|replace(' ', '_') }}";
+            const avisoEl = document.getElementById("avisoNuevosReportes");
+            const switchNotif = document.getElementById("switchNotificaciones");
+            const switchOscuro = document.getElementById("switchModoOscuro");
 
-        function aplicarDimensionesGraficas() {
-            document.querySelectorAll('.bar-fill[data-height]').forEach(el => {
-                const h = parseFloat(el.dataset.height || '0');
-                el.style.height = `${Number.isFinite(h) ? h : 0}px`;
+            document.querySelectorAll(".bar-fill[data-height]").forEach(function (el) {
+                const h = Number(el.getAttribute("data-height") || 0);
+                el.style.height = (h > 0 ? Math.max(h, 6) : 0) + "px";
             });
-            document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
-                const w = parseFloat(el.dataset.width || '0');
-                el.style.width = `${Number.isFinite(w) ? w : 0}%`;
+            document.querySelectorAll(".progress-fill[data-width]").forEach(function (el) {
+                const w = Number(el.getAttribute("data-width") || 0);
+                el.style.width = Math.min(100, Math.max(0, w)) + "%";
             });
-        }
 
-        function aplicarModoOscuro(activo) {
-            document.body.classList.toggle('dark-mode', Boolean(activo));
-            const chk = document.getElementById('toggleModoOscuro');
-            if (chk) chk.checked = Boolean(activo);
-        }
-
-        function alternarModoOscuro(activo) {
-            localStorage.setItem(CLAVE_MODO_OSCURO, activo ? '1' : '0');
-            aplicarModoOscuro(activo);
-        }
-
-        function comprobarNuevasDenuncias() {
-            const aviso = document.getElementById('avisoNuevosReportes');
-            const notifActivas = localStorage.getItem(CLAVE_NOTIF_REPORTES) !== '0';
-            if (!aviso) return;
-
-            const ultimoVistoRaw = localStorage.getItem(CLAVE_ULTIMO_ID_VISTO);
-            if (ultimoVistoRaw === null) {
-                localStorage.setItem(CLAVE_ULTIMO_ID_VISTO, String(MAX_DENUNCIA_ID_ACTUAL));
-                aviso.style.display = 'none';
-                return;
+            const darkKey = "dca_empresa_dark_" + empresaTag;
+            if (localStorage.getItem(darkKey) === "1") {
+                document.body.classList.add("dark-mode");
+                if (switchOscuro) switchOscuro.checked = true;
+            }
+            if (switchOscuro) {
+                switchOscuro.addEventListener("change", function () {
+                    if (switchOscuro.checked) {
+                        document.body.classList.add("dark-mode");
+                        localStorage.setItem(darkKey, "1");
+                    } else {
+                        document.body.classList.remove("dark-mode");
+                        localStorage.setItem(darkKey, "0");
+                    }
+                });
             }
 
-            const ultimoVisto = parseInt(ultimoVistoRaw, 10) || 0;
-            if (notifActivas && MAX_DENUNCIA_ID_ACTUAL > ultimoVisto) {
-                const nuevas = MAX_DENUNCIA_ID_ACTUAL - ultimoVisto;
-                aviso.textContent = nuevas === 1
-                    ? 'Hay 1 denuncia nueva derivada a tu entidad.'
-                    : `Hay ${nuevas} denuncias nuevas derivadas a tu entidad.`;
-                aviso.style.display = 'block';
-            } else {
-                aviso.style.display = 'none';
+            const notifKey = "dca_empresa_notif_" + empresaTag;
+            if (localStorage.getItem(notifKey) === "0" && switchNotif) {
+                switchNotif.checked = false;
             }
-        }
 
-        function alternarNotificacionesReportes(activo) {
-            localStorage.setItem(CLAVE_NOTIF_REPORTES, activo ? '1' : '0');
-            if (activo) {
-                comprobarNuevasDenuncias();
-            } else {
-                const aviso = document.getElementById('avisoNuevosReportes');
-                if (aviso) aviso.style.display = 'none';
+            function actualizarAvisoNuevas() {
+                if (!avisoEl) return;
+                const notifActivas = switchNotif ? switchNotif.checked : true;
+                if (notifActivas && nuevasDesdeRevision > 0) {
+                    avisoEl.textContent = "Hay " + nuevasDesdeRevision + (nuevasDesdeRevision === 1 ? " denuncia nueva registrada" : " denuncias nuevas registradas") + " desde tu última revisión.";
+                    avisoEl.style.display = "block";
+                } else {
+                    avisoEl.style.display = "none";
+                }
+                if (maxDenunciaId > 0) {
+                    localStorage.setItem("dca_empresa_ultimo_id_" + empresaTag, String(maxDenunciaId));
+                }
+            }
+
+            if (switchNotif) {
+                switchNotif.addEventListener("change", function () {
+                    localStorage.setItem(notifKey, switchNotif.checked ? "1" : "0");
+                    actualizarAvisoNuevas();
+                });
+            }
+            actualizarAvisoNuevas();
+        })();
+
+        function cambiarPestana(pestana, btnEl) {
+            document.querySelectorAll(".sidebar .nav-item").forEach(function (b) {
+                b.classList.remove("active");
+            });
+            if (btnEl) btnEl.classList.add("active");
+
+            const secDenuncias = document.getElementById("seccion-denuncias");
+            const secEstadisticas = document.getElementById("seccion-estadisticas");
+            const secConfig = document.getElementById("seccion-configuracion");
+            const bloqueMetricas = document.getElementById("bloque-metricas");
+            const titulo = document.getElementById("tituloPrincipal");
+            const subtitulo = document.getElementById("subtituloPrincipal");
+
+            [secEstadisticas, secConfig].forEach(function (sec) {
+                if (sec) sec.classList.remove("visible");
+            });
+            if (secDenuncias) secDenuncias.style.display = "none";
+            if (bloqueMetricas) bloqueMetricas.style.display = "none";
+
+            if (pestana === "denuncias") {
+                if (secDenuncias) secDenuncias.style.display = "block";
+                if (bloqueMetricas) bloqueMetricas.style.display = "grid";
+                if (titulo) titulo.textContent = "Gestión de Denuncias";
+                if (subtitulo) subtitulo.textContent = "Denuncias derivadas a {{ empresa_nombre or 'la entidad externa' }} ({{ total_denuncias }} asignadas)";
+            } else if (pestana === "estadisticas") {
+                if (secEstadisticas) secEstadisticas.classList.add("visible");
+                if (bloqueMetricas) bloqueMetricas.style.display = "grid";
+                if (titulo) titulo.textContent = "Estadísticas";
+                if (subtitulo) subtitulo.textContent = "Resumen visual de denuncias asignadas a {{ empresa_nombre or 'la entidad' }}";
+            } else if (pestana === "configuracion") {
+                if (secConfig) secConfig.classList.add("visible");
+                if (titulo) titulo.textContent = "Configuración";
+                if (subtitulo) subtitulo.textContent = "Preferencias del portal institucional";
             }
         }
 
         function filtrarTabla() {
-            const texto = document.getElementById('buscadorDenuncias').value.trim().toLowerCase();
-            const filas = document.querySelectorAll('#tablaDenuncias .fila-denuncia');
-            filas.forEach(fila => {
-                const contenido = fila.getAttribute('data-buscar') || '';
-                fila.style.display = contenido.includes(texto) ? '' : 'none';
+            const input = document.getElementById("buscadorDenuncias");
+            const filtro = (input ? input.value : "").trim().toLowerCase();
+            document.querySelectorAll("#tablaDenuncias tbody tr.fila-denuncia").forEach(function (fila) {
+                const texto = (fila.dataset.buscar || fila.textContent || "").toLowerCase();
+                fila.style.display = !filtro || texto.includes(filtro) ? "" : "none";
             });
         }
-
-        function cambiarPestana(tab, btnElemento) {
-            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-            btnElemento.classList.add('active');
-
-            const seccionDenuncias = document.getElementById('seccion-denuncias');
-            const bloqueMetricas = document.getElementById('bloque-metricas');
-            const tituloPrincipal = document.getElementById('tituloPrincipal');
-            const subtituloPrincipal = document.getElementById('subtituloPrincipal');
-            const secundarias = document.querySelectorAll('.seccion-secundaria');
-
-            secundarias.forEach(sec => sec.classList.remove('visible'));
-
-            if (tab === 'denuncias') {
-                seccionDenuncias.style.display = 'block';
-                bloqueMetricas.style.display = 'grid';
-                tituloPrincipal.textContent = 'Gestión de Denuncias';
-                subtituloPrincipal.textContent = 'Denuncias derivadas a {{ empresa_nombre or "la entidad externa" }} ({{ total_denuncias }} asignadas)';
-                localStorage.setItem(CLAVE_ULTIMO_ID_VISTO, String(MAX_DENUNCIA_ID_ACTUAL));
-                const aviso = document.getElementById('avisoNuevosReportes');
-                if (aviso) aviso.style.display = 'none';
-            } else if (tab === 'estadisticas') {
-                seccionDenuncias.style.display = 'none';
-                bloqueMetricas.style.display = 'grid';
-                tituloPrincipal.textContent = 'Estadísticas de Denuncias';
-                subtituloPrincipal.textContent = 'Métricas de casos recibidos por {{ empresa_nombre or "la entidad externa" }}.';
-                document.getElementById('seccion-estadisticas').classList.add('visible');
-            } else if (tab === 'configuracion') {
-                seccionDenuncias.style.display = 'none';
-                bloqueMetricas.style.display = 'none';
-                tituloPrincipal.textContent = 'Configuración';
-                subtituloPrincipal.textContent = 'Ajustes del portal para {{ empresa_nombre or "la entidad externa" }}';
-                document.getElementById('seccion-configuracion').classList.add('visible');
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            aplicarDimensionesGraficas();
-            aplicarModoOscuro(localStorage.getItem(CLAVE_MODO_OSCURO) === '1');
-            const chkNotif = document.getElementById('toggleNotificacionesReportes');
-            if (chkNotif) {
-                chkNotif.checked = localStorage.getItem(CLAVE_NOTIF_REPORTES) !== '0';
-            }
-            comprobarNuevasDenuncias();
-        });
     </script>
 </body>
 </html>
