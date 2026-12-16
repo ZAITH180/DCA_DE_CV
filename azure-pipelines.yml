@@ -1,0 +1,102 @@
+trigger: none
+pr: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  TARGET_URL: 'https://ugbproj-dcaweb-ljy4j4-0cbe20-217-216-51-62.sslip.io/'
+
+stages:
+- stage: QA
+  displayName: 'Pruebas QA post-despliegue'
+
+  jobs:
+    - job: SonarQualityGate
+      displayName: 'SonarQube - Quality Gate'
+      steps:
+      - checkout: self
+        fetchDepth: 0
+        persistCredentials: true
+
+      - bash: |
+          set -e
+          git fetch origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --tmpfs /tmp/.scannerwork:uid=$(id -u),gid=$(id -g),mode=0700 \
+            -e SONAR_TOKEN \
+            -e SONAR_HOST_URL=https://sonarcloud.io \
+            -e SONAR_USER_HOME=/tmp/sonar-cache \
+            -v "$(Build.SourcesDirectory):/usr/src" \
+            sonarsource/sonar-scanner-cli \
+            -Dsonar.organization=dca-de-cv-qa \
+            -Dsonar.projectKey=dca-de-cv-qa_DCA_DE_CV \
+            -Dsonar.sources=. \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300
+        env:
+          SONAR_TOKEN: $(SONAR_TOKEN)
+        displayName: 'Analizar codigo y validar Quality Gate'
+    - job: AutomatedTests
+      displayName: 'k6 y OWASP ZAP'
+
+      steps:
+      - bash: |
+          mkdir -p "$(Build.ArtifactStagingDirectory)"
+          chmod 777 "$(Build.ArtifactStagingDirectory)"
+          curl --fail --location --max-time 30 "$(TARGET_URL)"
+        displayName: 'Verificar disponibilidad del sistema'
+
+      - bash: |
+          set -o pipefail
+          cat > test.js <<'EOF'
+          import http from 'k6/http';
+          import { check, sleep } from 'k6';
+
+          export const options = {
+            vus: 5,
+            duration: '30s',
+            thresholds: {
+              http_req_duration: ['p(95)<2000'],
+              http_req_failed: ['rate<0.01'],
+              checks: ['rate>0.99'],
+            },
+          };
+
+          export default function () {
+            const res = http.get(__ENV.TARGET_URL);
+            check(res, {
+              'status is 200': (r) => r.status === 200,
+              'body is not empty': (r) => !!r.body,
+            });
+            sleep(1);
+          }
+          EOF
+
+          docker run --rm -i \
+            -e TARGET_URL="$(TARGET_URL)" \
+            grafana/k6 run - < test.js \
+            | tee "$(Build.ArtifactStagingDirectory)/k6-results.txt"
+        displayName: 'k6 - Rendimiento con umbrales'
+
+      - bash: |
+          docker run --rm \
+            -v "$(Build.ArtifactStagingDirectory):/zap/wrk/:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t "$(TARGET_URL)" \
+            -m 1 \
+            -r zap-report.html \
+            -J zap-report.json
+        condition: succeededOrFailed()
+        displayName: 'OWASP ZAP - Seguridad'
+
+      - task: PublishPipelineArtifact@1
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: '$(Build.ArtifactStagingDirectory)'
+          artifact: 'QA-Reports'
+        displayName: 'Publicar evidencias QA'
