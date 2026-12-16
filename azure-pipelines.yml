@@ -26,6 +26,7 @@ stages:
 
           docker run --rm \
             --user "$(id -u):$(id -g)" \
+            --tmpfs /tmp/.scannerwork:uid=$(id -u),gid=$(id -g),mode=0700 \
             -e SONAR_TOKEN \
             -e SONAR_HOST_URL=https://sonarcloud.io \
             -e SONAR_USER_HOME=/tmp/sonar-cache \
