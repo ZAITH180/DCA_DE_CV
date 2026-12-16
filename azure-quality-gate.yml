@@ -20,14 +20,12 @@ stages:
         git fetch origin refs/heads/main
         git checkout --detach FETCH_HEAD
 
-        docker run --rm \
-          --user "$(id -u):$(id -g)" \
-          --tmpfs /tmp/.scannerwork:uid=$(id -u),gid=$(id -g),mode=0700 \
-          -e SONAR_TOKEN \
-          -e SONAR_HOST_URL=https://sonarcloud.io \
-          -e SONAR_USER_HOME=/tmp/sonar-cache \
-          -v "$(Build.SourcesDirectory):/usr/src" \
-          sonarsource/sonar-scanner-cli \
+        VERSION=6.2.1.4610
+        curl -fSL "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${VERSION}-linux-x64.zip" -o /tmp/sonar-scanner.zip
+        unzip -q /tmp/sonar-scanner.zip -d /tmp
+
+        /tmp/sonar-scanner-${VERSION}-linux-x64/bin/sonar-scanner \
+          -Dsonar.host.url=https://sonarcloud.io \
           -Dsonar.organization=dca-de-cv-qa \
           -Dsonar.projectKey=dca-de-cv-qa_DCA_DE_CV \
           -Dsonar.sources=. \
