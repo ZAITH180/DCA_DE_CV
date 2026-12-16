@@ -1,0 +1,38 @@
+trigger: none
+pr: none
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+- stage: Quality
+  displayName: 'Calidad en accion'
+  jobs:
+  - job: SonarQualityGate
+    displayName: 'SonarQube - Quality Gate'
+    steps:
+    - checkout: self
+      fetchDepth: 0
+      persistCredentials: true
+
+    - bash: |
+        set -e
+        git fetch origin refs/heads/main
+        git checkout --detach FETCH_HEAD
+
+        docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          --tmpfs /tmp/.scannerwork:uid=$(id -u),gid=$(id -g),mode=0700 \
+          -e SONAR_TOKEN \
+          -e SONAR_HOST_URL=https://sonarcloud.io \
+          -e SONAR_USER_HOME=/tmp/sonar-cache \
+          -v "$(Build.SourcesDirectory):/usr/src" \
+          sonarsource/sonar-scanner-cli \
+          -Dsonar.organization=dca-de-cv-qa \
+          -Dsonar.projectKey=dca-de-cv-qa_DCA_DE_CV \
+          -Dsonar.sources=. \
+          -Dsonar.qualitygate.wait=true \
+          -Dsonar.qualitygate.timeout=300
+      env:
+        SONAR_TOKEN: $(SONAR_TOKEN)
+      displayName: 'Analizar codigo y validar Quality Gate'
